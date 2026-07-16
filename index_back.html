@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Китай — личный путеводитель</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --paper:#EFEDE5;
+  --paper-deep:#E7E4DA;
+  --ink:#22241F;
+  --ink-soft:#5C5E55;
+  --line:#D5D2C5;
+  --white:#FBFAF6;
+  --cinnabar:#A23A24;
+  --sea:#2E5E8C;
+  --night:#42499E;
+  --jade:#127C64;
+  --gold:#9A7A2E;
+  --acc:var(--cinnabar);
+  --acc-soft:color-mix(in srgb, var(--acc) 9%, var(--paper));
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:1.02rem;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--cinnabar);color:var(--white)}
+
+.wrap{max-width:880px;margin:0 auto;padding:0 22px}
+.mono{font-family:'IBM Plex Mono',monospace}
+.label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--acc);font-weight:500;
+}
+:focus-visible{outline:2px solid var(--cinnabar);outline-offset:2px}
+
+/* ---------- вкладки: панель ---------- */
+nav{
+  position:sticky;top:0;z-index:1000;
+  background:color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+nav .wrap{
+  display:flex;align-items:center;gap:4px;
+  overflow-x:auto;padding-top:12px;padding-bottom:12px;
+  scrollbar-width:none;
+}
+nav .wrap::-webkit-scrollbar{display:none}
+nav .brand{
+  font-family:'Prata',serif;font-size:.95rem;color:var(--ink);
+  margin-right:auto;white-space:nowrap;cursor:pointer;
+  background:none;border:none;padding:0 10px 0 0;
+}
+nav button.tabbtn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-soft);background:none;cursor:pointer;
+  padding:5px 12px;border-radius:99px;white-space:nowrap;
+  border:1px solid transparent;
+  transition:color .2s,border-color .2s,background .2s;
+}
+nav button.tabbtn:hover{color:var(--ink);border-color:var(--line)}
+nav button.tabbtn.active{color:var(--white);border-color:transparent}
+nav button.tabbtn.active[data-tab="home"]{background:var(--ink)}
+nav button.tabbtn.active[data-tab="datong"]{background:var(--cinnabar)}
+nav button.tabbtn.active[data-tab="qhd"]{background:var(--sea)}
+nav button.tabbtn.active[data-tab="shanghai"]{background:var(--night)}
+nav button.tabbtn.active[data-tab="sanya"]{background:var(--jade)}
+nav button.tabbtn.active[data-tab="tips"]{background:var(--gold)}
+
+/* ---------- вкладки: секции ---------- */
+.tab{display:none}
+.tab.active{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- главная ---------- */
+header.hero{padding:70px 0 40px;position:relative}
+.hero .kicker{color:var(--cinnabar);margin-bottom:18px;display:block}
+.hero h1{
+  font-family:'Prata',serif;font-weight:400;
+  font-size:clamp(2.4rem,7vw,4.2rem);
+  line-height:1.08;letter-spacing:-.01em;max-width:14ch;
+}
+.hero p.sub{margin-top:22px;max-width:54ch;color:var(--ink-soft);font-size:1.06rem}
+.hero .seal{
+  position:absolute;right:22px;top:74px;
+  width:84px;height:84px;border:3px solid var(--cinnabar);
+  color:var(--cinnabar);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.9rem;line-height:1;font-weight:600;
+  writing-mode:vertical-rl;transform:rotate(4deg);opacity:.9;
+  font-family:serif;
+}
+@media(max-width:640px){.hero .seal{width:60px;height:60px;font-size:1.3rem;top:64px}}
+
+/* три маршрута */
+.routes{margin-top:38px;border-top:1px solid var(--line)}
+.route{
+  display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;
+  padding:13px 0;border-bottom:1px solid var(--line);
+  font-family:'IBM Plex Mono',monospace;font-size:.74rem;
+  letter-spacing:.06em;color:var(--ink-soft);
+}
+.route .rt{
+  flex:none;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:500;padding:3px 10px;border-radius:99px;color:var(--white);
+}
+.route .path{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}
+.route b{font-weight:500}
+.route .arr{opacity:.55}
+.r1 .rt{background:var(--cinnabar)}
+.r2 .rt{background:var(--night)}
+.r3 .rt{background:var(--jade)}
+.c-datong{color:var(--cinnabar)}
+.c-sea{color:var(--sea)}
+.c-night{color:var(--night)}
+.c-jade{color:var(--jade)}
+
+/* карта */
+.map-block{margin-top:44px}
+.map-block .label{display:block;margin-bottom:12px}
+#map{
+  height:500px;border:1px solid var(--ink);
+  background:var(--paper-deep);z-index:1;
+}
+#map-fallback{
+  display:none;padding:20px;border:1px dashed var(--line);
+  color:var(--ink-soft);font-size:.9rem;margin-top:8px;
+}
+.map-legend{
+  display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+}
+.map-legend span{display:flex;align-items:center;gap:7px}
+.map-legend i{
+  width:11px;height:11px;border-radius:50%;flex:none;
+  border:2px solid currentColor;
+}
+.map-legend .lg-full i{background:currentColor}
+.leaflet-popup-content-wrapper{
+  background:var(--white);color:var(--ink);border-radius:8px;
+  font-family:'IBM Plex Sans',sans-serif;
+}
+.leaflet-popup-content{margin:12px 16px;line-height:1.45}
+.leaflet-popup-content .pp-name{font-family:'Prata',serif;font-size:1rem;display:block}
+.leaflet-popup-content .pp-note{font-size:.82rem;color:var(--ink-soft);display:block;margin-top:2px}
+.leaflet-popup-content a.pp-open{
+  display:inline-block;margin-top:8px;
+  font-family:'IBM Plex Mono',monospace;font-size:.64rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--white);background:var(--ink);
+  padding:4px 10px;border-radius:4px;text-decoration:none;cursor:pointer;
+}
+.hint{
+  margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:.68rem;
+  letter-spacing:.06em;color:var(--ink-soft);
+}
+
+/* ---------- главы ---------- */
+section.chapter{padding:64px 0 30px}
+section.chapter[data-acc="cinnabar"]{--acc:var(--cinnabar)}
+section.chapter[data-acc="sea"]{--acc:var(--sea)}
+section.chapter[data-acc="night"]{--acc:var(--night)}
+section.chapter[data-acc="jade"]{--acc:var(--jade)}
+section.chapter[data-acc="gold"]{--acc:var(--gold)}
+.ch-head{border-top:3px solid var(--acc);padding-top:22px;margin-bottom:14px}
+.ch-head .label{display:block;margin-bottom:10px}
+.ch-head h2{
+  font-family:'Prata',serif;font-weight:400;
+  font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.12;
+}
+.ch-head h2 .zh{color:var(--acc);white-space:nowrap}
+.ch-intro{margin-top:16px;max-width:64ch;color:var(--ink-soft)}
+.ch-intro b{color:var(--ink);font-weight:600}
+
+.day{margin-top:52px;padding-left:22px;border-left:2px solid var(--acc-soft);position:relative}
+.day::before{
+  content:'';position:absolute;left:-6px;top:6px;width:10px;height:10px;
+  border-radius:50%;background:var(--acc);
+}
+.day>.label{display:block;margin-bottom:4px}
+@media(max-width:640px){.day{padding-left:16px}}
+
+.place{margin-top:26px}
+.tab > .wrap > .place + .place, .tab .chapter .wrap > .place + .place{margin-top:56px}
+.place-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.place h3{font-family:'Prata',serif;font-weight:400;font-size:1.45rem;line-height:1.25}
+.verdict{
+  font-family:'IBM Plex Mono',monospace;font-size:.66rem;
+  letter-spacing:.12em;text-transform:uppercase;font-weight:500;
+  padding:4px 10px;border-radius:99px;white-space:nowrap;border:1px solid;
+}
+.verdict.must{color:#7A2917;border-color:#C4664F;background:#F3E3DD}
+.verdict.once{color:#6E5A17;border-color:#BCA24C;background:#F1EAD3}
+.verdict.skip{color:#5C5E55;border-color:#B9B6A9;background:#E8E6DC}
+.verdict.plan{color:#0E5C4B;border-color:#4E9C88;background:#DCEDE7}
+.place p.story{margin-top:14px;max-width:66ch}
+.place p.story + p.story{margin-top:10px}
+
+.ref{
+  margin-top:16px;padding:15px 19px;max-width:66ch;
+  background:var(--acc-soft);border-left:3px solid var(--acc);
+  font-size:.93rem;color:var(--ink);border-radius:0 6px 6px 0;
+}
+.ref .label{display:block;margin-bottom:4px}
+.ref p + p{margin-top:8px}
+
+.tip{margin-top:14px;max-width:66ch;font-size:.95rem;display:flex;gap:10px;align-items:baseline}
+.tip::before{
+  content:'СОВЕТ';flex:none;
+  font-family:'IBM Plex Mono',monospace;font-size:.64rem;letter-spacing:.14em;
+  color:var(--white);background:var(--acc);
+  padding:3px 8px;border-radius:4px;transform:translateY(-2px);
+}
+
+/* ---------- галереи ---------- */
+.gallery{
+  display:grid;gap:18px;margin-top:20px;
+  grid-template-columns:repeat(6,1fr);align-items:start;
+}
+.gallery figure{margin:0}
+figure.ph{position:relative}
+figure.ph img,figure.ph .media > video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+figure.ph.official{grid-column:span 4;border:1px solid var(--ink);background:var(--paper-deep)}
+figure.ph.official img,figure.ph.official .media > video{aspect-ratio:16/10}
+figure.ph.official figcaption{
+  display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+  padding:8px 12px;border-top:1px solid var(--ink);
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;
+  letter-spacing:.08em;color:var(--ink);background:var(--white);
+}
+figure.ph.official figcaption::after{
+  content:'СПРАВОЧНОЕ ФОТО';flex:none;color:var(--acc);letter-spacing:.14em;font-size:.6rem;
+}
+figure.ph.ours{
+  grid-column:span 2;background:var(--white);
+  padding:8px 8px 6px;box-shadow:0 2px 10px rgba(30,30,20,.14);
+  transform:rotate(-1.6deg);transition:transform .25s ease;
+}
+.gallery figure.ph.ours:nth-of-type(odd){transform:rotate(1.4deg)}
+figure.ph.ours:hover{transform:rotate(0) scale(1.02);z-index:2}
+figure.ph.ours::before{
+  content:'';position:absolute;left:50%;top:-10px;
+  width:78px;height:22px;transform:translateX(-50%) rotate(-2deg);
+  background:color-mix(in srgb, var(--acc) 32%, #EFE9D8);
+  opacity:.75;box-shadow:0 1px 2px rgba(0,0,0,.1);
+}
+figure.ph.ours img,figure.ph.ours .media > video{aspect-ratio:1/1}
+figure.ph.ours figcaption{
+  font-family:'Caveat',cursive;font-size:1.15rem;line-height:1.2;
+  padding:6px 2px 2px;color:var(--ink);
+}
+figure.ph.ours.wide{grid-column:span 3}
+figure.ph.ours.wide img,figure.ph.ours.wide .media > video{aspect-ratio:4/3}
+figure.ph .fill{display:none}
+figure.ph.empty img,figure.ph.empty .media > video{display:none}
+figure.ph.empty .fill{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  aspect-ratio:16/10;padding:14px;text-align:center;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--acc-soft), var(--paper-deep));
+}
+figure.ph.ours.empty .fill{aspect-ratio:1/1}
+figure.ph.ours.wide.empty .fill{aspect-ratio:4/3}
+figure.ph .fill .zh{font-family:serif;font-size:3.2rem;line-height:1;color:var(--acc);opacity:.55}
+figure.ph .fill .fn{
+  font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.04em;
+  color:var(--ink-soft);word-break:break-all;
+}
+figure.ph.ours .fill .zh{font-size:2.3rem}
+@media(max-width:700px){
+  .gallery{grid-template-columns:repeat(2,1fr);gap:14px}
+  figure.ph.official{grid-column:span 2}
+  figure.ph.ours,figure.ph.ours.wide{grid-column:span 1}
+  figure.ph.ours.solo{grid-column:span 2}
+}
+
+/* ---------- прочее ---------- */
+.note-box{
+  margin-top:48px;padding:22px 24px;
+  border:1px dashed color-mix(in srgb, var(--acc) 55%, var(--line));
+  border-radius:10px;background:var(--white);max-width:70ch;font-size:.95rem;
+}
+.note-box .label{display:block;margin-bottom:8px}
+.note-box code{
+  font-family:'IBM Plex Mono',monospace;font-size:.82em;
+  background:var(--paper-deep);padding:2px 6px;border-radius:4px;
+}
+.note-box ol{padding-left:20px;margin-top:6px}
+.note-box li{margin-top:4px}
+
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.plan-card{
+  border:1px dashed color-mix(in srgb, var(--acc) 50%, var(--line));
+  border-radius:10px;padding:18px;background:var(--white);
+}
+.plan-card h3{font-family:'Prata',serif;font-weight:400;font-size:1.15rem;margin:8px 0 8px}
+.plan-card p{font-size:.9rem;color:var(--ink-soft)}
+@media(max-width:700px){.plan-grid{grid-template-columns:1fr}}
+
+.tips-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px}
+.tip-card{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--white)}
+.tip-card h3{font-family:'Prata',serif;font-weight:400;font-size:1.1rem;margin:6px 0 8px}
+.tip-card p{font-size:.9rem;color:var(--ink-soft)}
+.tip-card ul{padding-left:18px;font-size:.9rem;margin-top:6px}
+.tip-card li{margin-top:4px}
+.tip-card .soon{
+  display:inline-block;margin-top:10px;
+  font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.12em;
+  color:var(--gold);border:1px dashed var(--gold);border-radius:99px;padding:3px 10px;
+}
+@media(max-width:700px){.tips-grid{grid-template-columns:1fr}}
+
+/* ---------- увеличение / видео ---------- */
+figure.ph:not(.empty){cursor:zoom-in}
+figure.ph.empty{cursor:default}
+figure.ph .media{position:relative;display:block;overflow:hidden}
+/* значок «play» поверх видео-превью */
+figure.ph.isvideo .media::after{
+  content:'';position:absolute;left:50%;top:50%;
+  width:52px;height:52px;transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:rgba(20,20,16,.62) no-repeat center;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='22' viewBox='0 0 20 22'><path d='M2 2 L18 11 L2 20 Z' fill='white'/></svg>");
+  box-shadow:0 2px 10px rgba(0,0,0,.35);
+  transition:transform .2s,background-color .2s;
+  pointer-events:none;
+}
+figure.ph.isvideo:hover .media::after{transform:translate(-50%,-50%) scale(1.08);background-color:rgba(162,58,36,.9)}
+figure.ph.isvideo .badge{
+  position:absolute;left:8px;top:8px;z-index:2;
+  font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.14em;
+  color:var(--white);background:rgba(20,20,16,.62);
+  padding:3px 7px;border-radius:4px;pointer-events:none;
+}
+
+/* лайтбокс */
+.lb{
+  position:fixed;inset:0;z-index:2000;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(18,18,14,.9);
+  padding:28px;backdrop-filter:blur(3px);
+}
+.lb.open{display:flex;animation:lbin .2s ease}
+@keyframes lbin{from{opacity:0}to{opacity:1}}
+.lb-stage{
+  max-width:min(1100px,94vw);max-height:88vh;
+  display:flex;flex-direction:column;gap:12px;align-items:center;
+}
+.lb-stage img,.lb-stage video{
+  max-width:100%;max-height:80vh;object-fit:contain;
+  border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.5);background:#000;
+}
+.lb-cap{
+  font-family:'Caveat',cursive;font-size:1.5rem;color:var(--white);
+  text-align:center;line-height:1.2;
+}
+.lb-cap.ref-cap{
+  font-family:'IBM Plex Mono',monospace;font-size:.78rem;letter-spacing:.08em;
+  color:#D8D5C9;text-transform:uppercase;
+}
+.lb-close{
+  position:absolute;top:16px;right:18px;
+  width:44px;height:44px;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);
+  color:var(--white);font-size:1.5rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+}
+.lb-close:hover{background:rgba(255,255,255,.2)}
+.lb-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:52px;height:52px;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);
+  color:var(--white);font-size:1.6rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+}
+.lb-nav:hover{background:rgba(255,255,255,.2)}
+.lb-prev{left:14px}.lb-next{right:14px}
+.lb-count{
+  position:absolute;top:20px;left:20px;
+  font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.1em;
+  color:rgba(255,255,255,.7);
+}
+@media(max-width:640px){
+  .lb-nav{width:42px;height:42px;font-size:1.3rem}
+  .lb-cap{font-size:1.25rem}
+}
+
+footer{margin-top:80px;padding:32px 0 44px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap" role="tablist">
+    <button class="brand" data-tab="home">Китай · 游记</button>
+    <button class="tabbtn" data-tab="home">Главная</button>
+    <button class="tabbtn" data-tab="datong">Датун</button>
+    <button class="tabbtn" data-tab="qhd">Циньхуандао</button>
+    <button class="tabbtn" data-tab="shanghai">Шанхай</button>
+    <button class="tabbtn" data-tab="sanya">Санья</button>
+    <button class="tabbtn" data-tab="tips">Советы</button>
+  </div>
+</nav>
+
+<!-- ==================== ВКЛАДКА: ГЛАВНАЯ ==================== -->
+<div class="tab" id="home">
+  <header class="hero">
+    <div class="wrap">
+      <span class="label kicker">Личный путеводитель · три путешествия</span>
+      <h1>Китай глазами друзей</h1>
+      <p class="sub">Честные заметки без глянца: какие места того стоят, куда можно не ехать, и почему улыбка пропадает с лица, когда лестница делает поворот.</p>
+      <div class="seal" aria-hidden="true">游记</div>
+
+      <div class="routes">
+        <div class="route r1">
+          <span class="rt">Поездка I</span>
+          <span class="path">Москва <span class="arr">→</span> Пекин <span class="arr">→</span> <b class="c-datong">Датун</b> <span class="arr">→</span> Пекин <span class="arr">→</span> <b class="c-sea">Циньхуандао</b> <span class="arr">→</span> Тяньцзинь <span class="arr">→</span> Пекин</span>
+        </div>
+        <div class="route r2">
+          <span class="rt">Поездка II</span>
+          <span class="path">Москва <span class="arr">→</span> <b class="c-night">Шанхай</b> <span class="arr">·</span> две недели</span>
+        </div>
+        <div class="route r3">
+          <span class="rt">Поездка III</span>
+          <span class="path">Москва <span class="arr">→</span> Хайкоу <span class="arr">→</span> <b class="c-jade">Санья</b> <span class="arr">·</span> октябрь 2026, в планах</span>
+        </div>
+      </div>
+
+      <div class="map-block">
+        <span class="label" style="color:var(--ink)">Карта путешествий</span>
+        <div id="map" role="application" aria-label="Карта посещённых и планируемых мест"></div>
+        <div id="map-fallback">Карта не загрузилась — похоже, нет интернета. Все места перечислены по главам: Датун, Циньхуандао, Шанхай, Санья.</div>
+        <div class="map-legend">
+          <span class="lg-full" style="color:var(--cinnabar)"><i></i>Датун и окрестности</span>
+          <span class="lg-full" style="color:var(--sea)"><i></i>Циньхуандао</span>
+          <span class="lg-full" style="color:var(--night)"><i></i>Шанхай</span>
+          <span style="color:var(--jade)"><i></i>Санья · в планах</span>
+          <span style="color:var(--ink-soft)"><i style="border-style:dashed"></i>транзит</span>
+        </div>
+        <p class="hint">Кликните по точке — увидите название и кнопку перехода в главу. Колёсико — зум.</p>
+      </div>
+
+      <div class="note-box" style="margin-top:40px">
+        <span class="label" style="color:var(--cinnabar)">Как пользоваться</span>
+        Сверху — вкладки по городам. В каждой главе: наш живой рассказ, <b>справка</b> с историей места и <b>совет</b> из личного опыта. Фото двух видов: в строгой рамке — справочные, «на скотче» — наши собственные.
+      </div>
+    </div>
+  </header>
+</div>
+<!-- ==================== ВКЛАДКА: ДАТУН ==================== -->
+<div class="tab" id="datong">
+<section class="chapter" data-acc="cinnabar">
+  <div class="wrap">
+    <div class="ch-head">
+      <span class="label">Поездка I · часть первая</span>
+      <h2>Датун <span class="zh">大同</span></h2>
+    </div>
+    <p class="ch-intro">Мы поехали в Датун не случайно: отсюда удобно добраться сразу до трёх мест, связанных с игрой <b>Black Myth: Wukong</b>. План был на четыре дня — и он оправдал себя полностью. Это север провинции Шаньси: угольная столица Китая, вокруг которой почему-то сосредоточена безумная концентрация древностей.</p>
+
+    <div class="day">
+      <span class="label">День 1</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Старый город Датуна</h3>
+          <span class="verdict once">хорошее начало</span>
+        </div>
+        <div class="gallery" data-place="datong"></div>
+        <p class="story">Первый день мы потратили на сам Датун: прогулялись по старой крепости и храмам рядом с ней. В городе есть и дворец, но в него мы, к сожалению, не попали — оставили себе повод вернуться.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Датун — город с имперским прошлым: в IV–V веках он под именем Пинчэн был столицей империи Северная Вэй, и именно тогда здесь начали высекать гроты Юньган. Старый город окружён мощной крепостной стеной эпохи Мин высотой около 14 метров — в 2010-х её масштабно отстроили заново, из-за чего она выглядит подозрительно свежей, зато по ней можно гулять по всему периметру, а вечером её эффектно подсвечивают.</p>
+          <p>Внутри стен — два жемчужных монастыря: Хуаянь с одним из крупнейших сохранившихся деревянных залов эпох Ляо и Цзинь (XI–XII века) и более камерный Шаньхуа. «Дворец» же — это Дайванфу, восстановленная резиденция князя Дай, тринадцатого сына первого минского императора: по сути, уменьшенная копия Запретного города.</p>
+        </aside>
+        <p class="tip">Стена особенно хороша на закате — если есть силы после перелёта, поднимитесь наверх именно вечером.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 2 · первая половина</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Гроты Юньган</h3>
+          <span class="verdict must">маст-хэв</span>
+        </div>
+        <div class="gallery" data-place="yungang"></div>
+        <p class="story">Потрясающий храмовый комплекс с большой территорией и пещерами, в которых — сотни статуй Будд. Одна из них достигает 17 метров в высоту. Мы провели там примерно полдня, и это было одно из сильнейших впечатлений поездки.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Юньган («Гроты облачного хребта») — объект всемирного наследия ЮНЕСКО и одна из трёх великих пещерных святынь Китая наряду с Могао в Дуньхуане и Лунмэнем в Лояне. Больше 250 пещер и ниш и свыше 51 000 статуй высекали в песчаниковой скале примерно с 460 года, когда буддизм стал государственной религией Северной Вэй.</p>
+          <p>Самые древние — пять пещер монаха Тань Яо, где гигантские Будды, по замыслу, несут черты лиц вэйских императоров: удобно, когда молитва Будде — это ещё и поклон власти. 17-метровый сидящий Будда прячется в пещере №5, а Будда пещеры №20 стоит под открытым небом — передняя стена обрушилась ещё в древности, и теперь это главный кадр всего комплекса. И да, локации Black Myth: Wukong списаны в том числе отсюда.</p>
+        </aside>
+        <p class="tip">Полдня — реалистичный минимум. Приходите к открытию: туристические группы подтягиваются ближе к полудню.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 2 · вторая половина</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Деревянная пагода Шакьямуни</h3>
+          <span class="verdict once">красиво, но быстро</span>
+        </div>
+        <div class="gallery" data-place="pagoda"></div>
+        <p class="story">Старейшее из полностью сохранившихся деревянных строений такого типа в Китае, высота — около 68 метров. Очень величественно и красиво, но территория маленькая: закладывать на неё целый день точно не стоит. Идеально в связке с Юньганом.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Пагоду в уезде Инсянь построили в 1056 году при киданьской династии Ляо — и она стоит уже почти тысячелетие без единого металлического гвоздя, на десятках видов деревянных замков-доугунов, которые работают как гигантские амортизаторы. За свою историю башня пережила несколько сильных землетрясений и даже обстрелы времён гражданской войны.</p>
+          <p>Внутри — 11-метровая статуя Будды Шакьямуни, в которой при реставрации нашли реликвии, в том числе, как считается, зубы Будды. Подниматься наверх туристов давно не пускают: пагода заметно накренилась, и её берегут, чтобы не «дожать». Смотреть — снаружи, и этого достаточно: масштаб читается с земли.</p>
+        </aside>
+        <p class="tip">Час-полтора на месте достаточно. Удобно брать такси/трансфер сразу из Юньгана.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 3 · первая половина</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Гора Хэншань</h3>
+          <span class="verdict must">маст-хэв</span>
+        </div>
+        <div class="gallery" data-place="hengshan"></div>
+        <p class="story">Одна из священных гор даосизма. Поднялись на самый верх по канатной дороге и пошли вниз пешком, то тут, то там встречая небольшие храмы и постройки — по сути, вся гора это один большой красивый храмовый комплекс. А какие оттуда открываются виды…</p>
+        <p class="story">Спуск стал для нас серьёзным испытанием: когда мы добрались до автобуса к подножью, нас можно было выжимать.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Хэншань — северная из пяти священных гор Китая (у каждой стороны света своя гора плюс центральная; императоры веками совершали здесь обряды поклонения). Главный пик поднимается выше 2000 метров, а по склонам разбросаны десятки даосских храмов и павильонов — от эпохи Мин и Цин.</p>
+          <p>Интересно, что «даосской» гору можно назвать лишь условно: веками здесь уживались даосизм, буддизм и конфуцианство, и это очень по-китайски — не выбирать одну веру, если можно почитать все три сразу. Северная Хэншань при этом заметно менее раскручена, чем её южная тёзка в Хунани, поэтому толп здесь меньше, а видов — не меньше.</p>
+        </aside>
+        <p class="tip">Канатка наверх + пеший спуск — правильная стратегия, но берите воду и нормальную обувь: колени скажут спасибо.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 3 · вторая половина</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Висячий храм Сюанькун-сы</h3>
+          <span class="verdict once">один раз — обязательно</span>
+        </div>
+        <div class="gallery" data-place="xuankong"></div>
+        <p class="story">Храм высечен прямо в скале, над землёй, у подножия Хэншани — мы просто свернули в другую сторону от автобуса. Все проходы внутри очень узкие, двигаться сложно, а чтобы попасть внутрь, мы отстояли очередь больше часа. Вердикт: это стоит увидеть — но не больше одного раза.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Сюанькун-сы построили около 491 года, ещё при Северной Вэй, — по преданию, начинал его монах-одиночка Ляо Жань. Около сорока залов и павильонов держатся на деревянных балках, вбитых глубоко в отвесную скалу на высоте десятков метров; вертикальные «ходули» под постройками добавили позже, и во многом они декоративные — основную нагрузку несут именно скрытые в скале консоли.</p>
+          <p>Строили так не ради эффектных фото: высота спасала храм от разливов реки внизу, скала-козырёк — от дождей и солнца. Внутри есть уникальный зал Трёх учений, где рядом сидят Будда, Лао-цзы и Конфуций. Журнал Time когда-то включал Сюанькун-сы в список самых необычных зданий мира — заслуженно.</p>
+        </aside>
+        <p class="tip">Смотреть на храм снаружи можно бесплатно и без очереди — если время поджимает, эффектнее всего он именно с расстояния.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 4</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Снова Датун: вглубь старого города</h3>
+          <span class="verdict once">день отдыха</span>
+        </div>
+        <div class="gallery" data-place="ninedragon"></div>
+        <p class="story">Последний день в Датуне решили провести спокойно: пошли гулять глубже в старый город, нашли красивые места вдали от главных улиц — и стену Девяти драконов!</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>В Китае сохранились три знаменитые стены Девяти драконов — две в Пекине (в парке Бэйхай и в Запретном городе) и датунская. Датунская — старейшая и самая большая: 45,5 метра в длину и 8 в высоту, построена около 1392 года, на три с лишним века раньше пекинских.</p>
+          <p>Стена из глазурованных изразцов стояла перед воротами дворца князя Дай — того самого Дайванфу, куда мы не попали. Дракон — символ императорской власти, а девятка — «императорское» число, так что такая стена перед резиденцией — это не декор, а заявление о статусе. Сам дворец сгорел ещё в конце эпохи Мин, а стена-экран пережила его на шесть веков.</p>
+        </aside>
+        <p class="tip">День «без плана» в конце насыщенного блока — лучшее решение: город раскрывается совсем иначе, когда никуда не спешишь.</p>
+      </article>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ==================== ВКЛАДКА: ЦИНЬХУАНДАО ==================== -->
+<div class="tab" id="qhd">
+<section class="chapter" data-acc="sea">
+  <div class="wrap">
+    <div class="ch-head">
+      <span class="label">Поездка I · часть вторая</span>
+      <h2>Циньхуандао <span class="zh">秦皇岛</span></h2>
+    </div>
+    <p class="ch-intro">Особых планов на этот город у нас не было: мы просто знали, что он стоит <b>на берегу моря</b>, и, естественно, собирались купаться. В итоге получили один из самых крутых дней всей поездки — но не там, где ожидали.</p>
+
+    <div class="day">
+      <span class="label">День 1 · прибытие</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Набережная и пляж</h3>
+          <span class="verdict once">море есть море</span>
+        </div>
+        <div class="gallery" data-place="qhdbeach"></div>
+        <p class="story">Приехали в середине дня, пошли гулять и добрались до набережной и пляжа. Немного искупались в ЗАПРЕЩЁННОМ месте — после чего нас вежливо выгнали из воды, указав, что купаться нужно строго на огороженных территориях.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Циньхуандао — единственный город Китая, названный в честь императора: по легенде, первый император Цинь Шихуан именно отсюда отправлял экспедиции на поиски эликсира бессмертия к мифическим островам небожителей. Эликсир не нашли, зато имя городу осталось.</p>
+          <p>Сегодня это главный морской курорт севера Китая на Бохайском заливе: соседний район Бэйдайхэ — легендарное место летнего отдыха, куда с 1950-х выезжало на «дачи» всё руководство страны. Отсюда и строгий порядок на пляжах: купание — только в отведённых зонах со спасателями.</p>
+        </aside>
+        <p class="tip">Купаться — только в размеченных зонах. Проверено на себе: следят внимательно.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 2</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Парк Билуота («biluota»)</h3>
+          <span class="verdict skip">чисто для фоток</span>
+        </div>
+        <div class="gallery" data-place="biluota"></div>
+        <p class="story">Модное место со смешным для русского уха названием. Чисто инстаграмная локация: ехать стоит, только если хочется поделать фоток, — максимально необязательно к посещению. В середине дня пошёл ливень, и мы отправились отдыхать.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Билуота (碧螺塔) переводится как «башня зелёной ракушки»: главная достопримечательность парка на берегу в Бэйдайхэ — спиральная башня в форме морской раковины. Вокруг — прибрежный парк с фотозонами, качелями над морем и барами; вечером всё это подсвечивается и превращается в площадку для концертов и вечеринок.</p>
+        </aside>
+        <p class="tip">Если день в городе всего один — смело меняйте Билуота на Цзушань, не прогадаете.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 3 · лучший день</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Гора Цзушань</h3>
+          <span class="verdict must">маст-хэв</span>
+        </div>
+        <div class="gallery" data-place="zushan"></div>
+        <p class="story">Один из самых крутых дней в поездке. Внизу нас довезли до контактного зоопарка с ламами и оленями, через который мы вышли к пешеходному маршруту, а дальше — фуникулёр наверх. И мама дорогая… какие же там красивые горы.</p>
+        <p class="story">Наверху внезапно обнаружился храм, о котором мы даже не знали, — очень красивый и отреставрированный внутри. Прошлись по тропе вдоль скалы, наделали фотографий. В какой-то момент увидели на противоположной горе ма-а-аленькую беседку и пошутили: «Прикиньте до неё пешком дойти».</p>
+        <p class="story">Оказалось, наши билеты включали автобус до подножия этой беседки. По лютейшему серпантину нас подняли к «небольшой лестнице» — мы с улыбкой начали подъём, но через пять минут лестница сделала поворот, впереди открылось ДОФИГИЩА ступеней, и улыбка пропала с наших лиц. Конечно же, мы поднялись — и оно того стоило: безумные виды, сама беседка и лучшее место для вайбового перекура с другом.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Цзушань (祖山) — «Гора-предок»: по местному поверью, все окрестные хребты Яньшаня «происходят» от неё, отсюда и имя. Высшая точка — пик Небесной девы (Тяньнюй) высотой около 1400 метров, а сама живописная зона огромна: ущелья, водопады, гранитные пики и виды до самого моря в ясную погоду.</p>
+          <p>При этом место остаётся полудиким по туристическим меркам: иностранцев здесь почти не бывает, инфраструктура рассчитана на китайских путешественников — что только добавляет очков. Именно поэтому билет с включёнными автобусами и канаткой — не роскошь, а необходимость: расстояния внутри парка серьёзные.</p>
+        </aside>
+        <p class="tip">Внимательно смотрите, что включено в билет: наш неожиданно подразумевал и фуникулёр, и автобус до дальней беседки. Закладывайте целый день.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 4</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Лаолунтоу — голова дракона</h3>
+          <span class="verdict once">стоит, но не в выходные</span>
+        </div>
+        <div class="gallery" data-place="laolongtou"></div>
+        <p class="story">В Циньхуандао находится начало Великой китайской стены — его называют «головой дракона». Здесь мы совершили ошибку, приехав в выходной: людей было столько, что прогулка по стене превратилась в живую очередь. Сама стена не то чтобы сильно впечатлила, но у таблички мы сфотографировались. На территории есть храмы и приятные закоулки — приехать сюда точно стоит. Но. Не. В. Выходные.</p>
+        <aside class="ref"><span class="label">Справка</span>
+          <p>Лаолунтоу («Голова старого дракона») — то самое место, где Великая стена буквально входит в Бохайское море: если представить стену драконом, здесь он пьёт воду. Каменную «морскую» часть достроил в конце XVI века знаменитый минский полководец Ци Цзигуан, укрепляя восточный фланг обороны.</p>
+          <p>Рядом — крепость Шаньхайгуань с воротами, над которыми висит табличка «Первая застава Поднебесной»: в эпоху Мин это был восточный край всей стены и ключ к Маньчжурии. Оригинальный Лаолунтоу разрушили войска Альянса восьми держав в 1900 году — то, что мы видим сегодня, отстроено в 1980-х по старым чертежам, но символической силы места это не отменяет.</p>
+        </aside>
+        <p class="tip">Только будни и лучше с утра. Если хочется «дикой» стены с видами — это не сюда, здесь берут символичностью места.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">День 5 · прощание с морем</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Ещё раз набережная</h3>
+          <span class="verdict once">выдох перед дорогой</span>
+        </div>
+        <div class="gallery" data-place="qhdfinal"></div>
+        <p class="story">В последний день снова гуляли по набережной, ели вкусную еду и просто наслаждались морем. Ну и нашли много мёртвых медуз — куда без этого.</p>
+      </article>
+    </div>
+
+    <div class="day">
+      <span class="label">Эпилог · Тяньцзинь</span>
+      <article class="place">
+        <div class="place-head">
+          <h3>Незапланированный Тяньцзинь</h3>
+          <span class="verdict skip">урок про билеты</span>
+        </div>
+        <p class="story">Наш друг вовремя не купил нам билеты на скоростной поезд (тогда мы ещё не знали, что на Trip.com можно покупать и их), поэтому пришлось ехать в город, где он живёт и учится. Закинули вещи в общагу, прошлись по территории университета, перекусили в городе — а в 5 утра сели на поезд прямо в аэропорт Пекина. На этом первая поездка закончилась.</p>
+        <p class="tip">Билеты на скоростные поезда разлетаются — покупайте заранее, это делается прямо в Trip.com. Подробнее — во вкладке «Советы».</p>
+      </article>
+    </div>
+  </div>
+</section>
+</div>
+<!-- ==================== ВКЛАДКА: ШАНХАЙ ==================== -->
+<div class="tab" id="shanghai">
+<section class="chapter" data-acc="night">
+  <div class="wrap">
+    <div class="ch-head">
+      <span class="label">Поездка II · две недели в мегаполисе</span>
+      <h2>Шанхай <span class="zh">上海</span></h2>
+    </div>
+    <p class="ch-intro">В Шанхае мы жили <b>две недели</b>, поэтому здесь не дневник, а список значимых мест, до которых мы добрались, — с честными вердиктами. До всего перечисленного легко доехать на метро: QR-код для поездок делается в Alipay, ни разу не возникло никаких трудностей.</p>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Нанкин-роуд</h3>
+        <span class="verdict must">вечером — обязательно</span>
+      </div>
+      <div class="gallery" data-place="nanjing"></div>
+      <p class="story">Главная пешеходная улица Шанхая: тут все магазины, все сувениры и все китайцы разом. Идти по ней прикольнее всего вечером, когда включается подсветка, — тем более что в конце концов выходишь прямо на набережную. Больше всего денег мы оставили в Uniqlo и в семиэтажном магазине про игры и аниме…</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Нанкин-роуд — одна из старейших и самых оживлённых торговых улиц мира: торговля кипит здесь с 1840-х, со времён открытия Шанхая для иностранцев. Именно тут в начале XX века появились первые в Китае универмаги с невиданными чудесами — эскалаторами и кондиционерами.</p>
+        <p>Пешеходная часть длиной около километра тянется от Народной площади в сторону реки, и по вечерам её неоновые вывески — отдельный аттракцион, кусочек «старого нового Шанхая» из фильмов.</p>
+      </aside>
+      <p class="tip">Планируйте маршрут так: Нанкин-роуд на закате → набережная уже в темноте. Кошелёк перед семиэтажником лучше спрятать.</p>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Набережная Вайтань (Бунд)</h3>
+        <span class="verdict must">вечером — обязательно</span>
+      </div>
+      <div class="gallery" data-place="bund"></div>
+      <p class="story">Та самая набережная с видом на телебашню и небоскрёбы Пудуна. Очень красиво, обязательно к посещению вечером. Учтите: там дежурит куча фотографов, готовых снять вас по 300 ₽ за кадр, — мы вежливо отказывались. Если пойти по набережной налево и перейти мост, выйдете на другую набережную — там все любят фотографироваться с большим зеркальным яйцом. Мы тоже были, но днём.</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Вайтань — это машина времени в обе стороны сразу. За спиной — полсотни колониальных зданий 1920–30-х: банки, торговые дома и отели в стиле ар-деко и неоклассики, «Уолл-стрит Востока» времён, когда Шанхай был самым космополитичным городом Азии.</p>
+        <p>А через реку — Пудун, который ещё в 1990 году был рисовыми полями: телебашня «Восточная жемчужина» (468 м), «открывашка» Шанхайского всемирного финансового центра и закрученная Шанхайская башня — 632 метра, второе по высоте здание мира. Один поворот головы — сто лет истории.</p>
+      </aside>
+      <p class="tip">Свои телефоны снимают ничуть не хуже «профессионалов за 300 ₽». Лучший свет — сразу после заката, когда включают подсветку башен.</p>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Храм Цзинъань</h3>
+        <span class="verdict once">приятно, полдня хватит</span>
+      </div>
+      <div class="gallery" data-place="jingan"></div>
+      <p class="story">Большой красивый храм прямо посреди города — контраст с небоскрёбами вокруг только добавляет ему шарма. Приятное место; закладывайте меньше половины дня.</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>«Цзинъань» переводится как «мир и спокойствие» — ироничное имя для храма, зажатого небоскрёбами делового центра. История обители тянется с III века, со времён Троецарствия; на нынешнее место у нынешней Нанкин-роуд её перенесли ещё в XIII веке.</p>
+        <p>В XX веке храму досталось: при культурной революции его закрыли и превратили в пластиковый завод, а нынешний комплекс с золочёными крышами по сути отстроен заново к 2010-м. Внутри — впечатляющая статуя Будды из серебра весом около 15 тонн и нефритовые изваяния; вечером золотые крыши эффектно горят на фоне стеклянных фасадов.</p>
+      </aside>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Сад Юйюань и старая улица</h3>
+        <span class="verdict must">сад — волшебный</span>
+      </div>
+      <div class="gallery" data-place="yuyuan"></div>
+      <p class="story">Лучше приезжать днём: сначала пройтись по саду, а под вечер выходить на старую улицу. Сад — волшебный: множество тропинок, поворотов, зданий, беседок и прудиков. В общем — КЛАСС, советую. Старая улица отдаёт вайбом старого города, вечером очень красиво, много магазинов с хорошими сувенирами.</p>
+      <p class="story">И да: со стопроцентной вероятностью, пока вы идёте от метро, к вам подойдёт какой-нибудь китаец и будет зазывать купить чай.</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Юйюань — классический сад эпохи Мин: чиновник Пань Юньдуань строил его почти двадцать лет (с 1559 года) в подарок стареющим родителям; «юй» в названии означает «покой и радость». На двух гектарах уместился целый лабиринт: стены-драконы с черепичными «чешуйками» делят сад на шесть зон, и за каждым поворотом — новая композиция из камней, воды и павильонов.</p>
+        <p>Главное сокровище — «Изысканный нефритовый камень», пористая глыба, которая, по легенде, плыла в императорский сад в Кайфэн, но корабль затонул, и камень остался в Шанхае. А в чайном доме на пруду перед садом, говорят, бывала королева Елизавета II — очередь за легендарными шанхайскими пельменями сяолунбао там, впрочем, длиннее королевской.</p>
+      </aside>
+      <p class="tip">На «чайные церемонии» от уличных зазывал не соглашайтесь — это классическая разводка на дорогой счёт.</p>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Шанхайская оранжерея</h3>
+        <span class="verdict skip">если мало времени — мимо</span>
+      </div>
+      <div class="gallery" data-place="orangery"></div>
+      <p class="story">Красиво, но хотелось чего-то помасштабнее. Мне понравилось, но если времени мало — можно смело пропустить.</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Судя по всему, речь о ботаническом саде Ченшань в районе Сунцзян — его оранжерейный комплекс из стеклянных куполов считается одним из крупнейших в Азии: тропический лес, суккуленты и цветочный павильон под одной «линзой».</p>
+      </aside>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Шанхайский парк дикой природы</h3>
+        <span class="verdict must">ОБЯЗАТЕЛЬНО</span>
+      </div>
+      <div class="gallery" data-place="wildpark"></div>
+      <p class="story">Очень круто, очень много животных, многих милых зверей можно кормить. От красных и обычных панд я чуть не умер от милоты прямо на месте. Можно взять поездку на автобусе по зоне сафари — с кормлением или без.</p>
+      <p class="story">Билеты, по возможности, покупайте заранее на Trip.com: у нас осталось ощущение, что на кассе нас надули и продали билет дороже — а в чём его преимущество, мы так и не поняли.</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Shanghai Wild Animal Park в Пудуне — первый в Китае национальный парк дикой природы, открытый в 1995 году: на 153 гектарах живут больше 200 видов и около 10 000 животных, от больших панд и золотистых обезьян до жирафов и белых тигров.</p>
+        <p>Фишка парка — сафари-зона, по которой возят на автобусах среди свободно гуляющих хищников и копытных, и многочисленные точки кормления в пешей части. Это не старый городской зоопарк, а именно парк: закладывайте практически полный день.</p>
+      </aside>
+      <p class="tip">Закладывайте почти целый день и берите билеты онлайн заранее — и по цене прозрачнее, и без сюрпризов на кассе.</p>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Чжуцзяцзяо — «шанхайская Венеция»</h3>
+        <span class="verdict skip">перехайплено</span>
+      </div>
+      <div class="gallery" data-place="zhujiajiao"></div>
+      <p class="story">Смело можно пропускать. Перехайпленное в инстаграме место, которое по сути — огромный рынок. Есть небольшой красивый сад со старыми зданиями, но на этом всё: остальные старые улочки испорчены бесконечными лавками и магазинами. Мне не понравилось — хотя красивых фоток сделать можно.</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Чжуцзяцзяо — «водный город» с 1700-летней историей на каналах в часе езды от центра: три десятка каменных мостов, включая пятиарочный мост Фаншэн 1571 года, с которого верующие отпускали в воду рыбу «на удачу». Место действительно историческое — просто турпоток превратил его в сплошную сувенирную улицу, и в этом мы с историей разошлись.</p>
+      </aside>
+      <p class="tip">Хочется старины и каналов без толп? Вместо этого — Гуанфулинь, следующий пункт.</p>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Парк Гуанфулинь</h3>
+        <span class="verdict must">очень советую</span>
+      </div>
+      <div class="gallery" data-place="guangfulin"></div>
+      <p class="story">Огромная территория, красивые старые постройки, храмы и пагода — и почему-то ноль европейских туристов. На месте археологических раскопок построили музеи: мы прошлись по музею керамики (не спутаете — его здание выполнено в виде трёх лежащих на земле кувшинов) и по большому главному музею, который вообще находится под водой. И он действительно большой.</p>
+      <p class="story">От метро до парка добирались на арендованных велосипедах, обратно так же. Нам очень понравилось — очень советую туда съездить.</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Гуанфулинь называют «корнями Шанхая»: раскопки в Сунцзяне показали, что люди жили здесь больше четырёх тысяч лет назад — задолго до того, как на месте будущего мегаполиса появилась рыбацкая деревня. По находкам даже выделили отдельную археологическую «культуру Гуанфулинь».</p>
+        <p>Парк-музей вокруг раскопок — образец того, как китайцы умеют строить с размахом: главный музей действительно спрятан под озером, и над водой торчат только его крыши в форме конических шляп, а залы уходят вглубь под дно. Плюс восстановленные храмы, пагода и километры дорожек почти без туристов — загадка, почему место до сих пор не в путеводителях.</p>
+      </aside>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Куда не добрались (но советуем)</h3>
+        <span class="verdict plan">на следующий раз</span>
+      </div>
+      <p class="story">Не доехали до Шанхайского планетария — а это, на минуточку, крупнейший в мире астрономический музей. Думаю, его смело можно советовать. А в июле 2026-го в Шанхае открылся огромный палеонтологический музей — тоже было бы круто посмотреть.</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Шанхайский музей астрономии в Пудуне открылся в 2021 году и с площадью под 60 000 м² стал крупнейшим астрономическим музеем планеты. Само здание — архитектурный аттракцион без единой прямой линии: три его элемента изображают движение небесных тел, а окулус в крыше работает как гигантские солнечные часы.</p>
+      </aside>
+    </article>
+
+    <article class="place">
+      <div class="place-head">
+        <h3>Просто гулять</h3>
+        <span class="verdict once">лучший бесплатный аттракцион</span>
+      </div>
+      <div class="gallery" data-place="walk"></div>
+      <p class="story">Сам город приятный и в целом красивый: можно просто гулять, смотреть по сторонам и выходить на прикольные улочки. Мы, например, от Народной площади пешком дошли до улиц с бутиками и в итоге вышли к огромному Старбаксу, внутри которого — целое производство кофе. И так же пешком дотопали обратно до отеля. Гуляли мы почти каждый день и очень много. Очень многие фотки не приложны, потому что их ОЧЕНЬ МНОГО</p>
+      <aside class="ref"><span class="label">Справка</span>
+        <p>Тот самый Старбакс — Starbucks Reserve Roastery на Нанкин-Уэст-роуд: на момент открытия в 2017-м это была крупнейшая кофейня мира, 2700 м² с обжаркой зёрен прямо в зале и медными трубами, по которым кофе едет над головами гостей. Шанхай вообще считается мировой столицей кофеен — их тут больше, чем в любом другом городе планеты.</p>
+      </aside>
+    </article>
+  </div>
+</section>
+</div>
+
+<!-- ==================== ВКЛАДКА: САНЬЯ ==================== -->
+<div class="tab" id="sanya">
+<section class="chapter" data-acc="jade">
+  <div class="wrap">
+    <div class="ch-head">
+      <span class="label">Поездка III · октябрь 2026 · в планах</span>
+      <h2>Санья <span class="zh">三亚</span></h2>
+    </div>
+    <p class="ch-intro">На остров Хайнань летим в октябре. Санья — город курортный, и развлечения там соответствующие: отели, пляжи, рестораны, клубы, магазины. Классический курорт. План такой: прилетаем в <b>Хайкоу</b> (туда есть прямые рейсы из Москвы), оттуда — <b>полтора часа на поезде</b> до Саньи. Раздел заполнится живыми впечатлениями после поездки.</p>
+
+    <div class="plan-grid">
+      <div class="plan-card">
+        <span class="label">План · №1</span>
+        <h3>Остров обезьян</h3>
+        <p>Заповедник макак на полуострове Нанвань — единственный в Китае островной заповедник обезьян, где живёт пара тысяч хвостатых хозяев. Добираются туда по канатной дороге длиной больше двух километров — она проходит прямо над морем и плавучей рыбацкой деревней народа даньцзя. Карманы держим закрытыми: макаки — профессиональные карманники.</p>
+      </div>
+      <div class="plan-card">
+        <span class="label">План · №2</span>
+        <h3>Yalong Bay Tropic Paradise Forest Park</h3>
+        <p>Тропический лесопарк на горах над бухтой Ялунвань — «китайскими Мальдивами». Смотровые площадки, нависшие над джунглями стеклянные балконы и знаменитый подвесной мост над ущельем. Парк прославился на весь Китай после романтической комедии «Если ты единственная 2» — с тех пор это одна из главных точек острова.</p>
+      </div>
+      <div class="plan-card">
+        <span class="label">План · №3</span>
+        <h3>Центр буддизма Наньшань</h3>
+        <p>Огромный парк-храм у «Южной горы» — в китайской традиции символа долголетия. Главное — 108-метровая статуя Гуаньинь с тремя ликами, стоящая на искусственном острове прямо в море: она выше статуи Свободы и была самой высокой статуей Гуаньинь в мире на момент завершения в 2005 году. Возможно, найдём ещё что-то — посмотрим по обстоятельствам.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ==================== ВКЛАДКА: СОВЕТЫ ==================== -->
+<div class="tab" id="tips">
+<section class="chapter" data-acc="gold">
+  <div class="wrap">
+    <div class="ch-head">
+      <span class="label">Практика · раздел пополняется</span>
+      <h2>Советы <span class="zh">攻略</span></h2>
+    </div>
+    <p class="ch-intro">Всё, что мы поняли о Китае на собственных ошибках и удачах.</p>
+
+    <div class="tips-grid">
+      <div class="tip-card">
+        <span class="label">Транспорт</span>
+        <h3>Поезда и метро</h3>
+        <ul>
+          <li>Билеты на скоростные поезда можно (и нужно!) покупать заранее, удобней всего на Trip.com (хотя можно и в AliPay, если разобраться) — они реально заканчиваются. В первую поездку мы об этом не знали, но приключение в дополнительный город тоже было здорово).</li>
+          <li>Метро: QR-код для поездок делается прямо в Alipay. Очень удобно, ни одной проблемы за две недели.</li>
+          <li>Такси (Didi): Есть отдельное приложение, но можно заказывать так же сразу через AliPay. Похоже на наш яндекс.</li>
+          <li>Велосипеды и байки: Все так же, через AliPay. Велосипеды очень дешевые и можно найти почти везеде. Байки не брали, но думаю попробуем как-нибудь.</li>
+        </ul>
+        <span class="soon">будет дополнено</span>
+      </div>
+      <div class="tip-card">
+        <span class="label">Деньги</span>
+        <h3>Оплата: Alipay и WeChat Pay</h3>
+        <p>Китай живёт по QR-кодам — наличные почти нигде не нужны.</p>
+        <p>Просто сделайте AliPay, этого достаточно. В WeChat оплату вроде трудней оформить, можно использовать как чат.</p>
+        <span class="soon">советы в работе</span>
+      </div>
+      <div class="tip-card">
+        <span class="label">Приложения</span>
+        <h3>Что поставить до вылета</h3>
+        <p>Trip.com, Alipay, Amap - самое важное.</p>
+        <p>Переводчки пробуйте разные, обязательно скачайте пакет для оффлайн перевода.</p>
+        <span class="soon">советы в работе</span>
+      </div>
+      <div class="tip-card">
+        <span class="label">Еда</span>
+        <h3>Что и где есть</h3>
+        <p>Вкусной еды очень много, в том числе и дешевой. Если не любите острое - внимательно читайте перевод состава блюда, если есть вопросы - уточняйте у сотурдников. Лучше так, чем есть через силу.</p>
+        <p>Рекомендуем попробовать паровые булочки - баодзы, а так же пельмени на пару. Курица - ваше спасение, если не хочется экспериментов.</p>
+        <p>Настоятельно советуем хотпот - Haidilao. Это распространенная сеть. Очень вкусно и не дорого.</p>
+        <span class="soon">советы в работе</span>
+      </div>
+      <div class="tip-card">
+        <span class="label">Люди и туристы</span>
+        <h3>Мелочи, которые лучше знать заранее</h3>
+        <ul>
+          <li>Даже если вы летите в не сезон и всю поездку обещают дождь - SPF никто не отменял.</li>
+          <li>Будьте готовы к толпам людей. Это Китай, тут по другому редко бывает.</li>
+          <li>Почти все, что вам рекомендуют купить на улицах - покупается в магазинах или на маркетплейсах в разы дешевле.</li>
+          <li>«Чайные церемонии» от зазывал у Юйюаня и уличные фотографы по 300 ₽ за кадр — вежливо отказываемся.</li>
+          <li>Не бойтесь задавать вопросы окружающим китайцам. Они добрый и отзывчивые.</li>
+          <li>E-sim ОБЯЗАТЕЛЬНО активировать за границей. Если брать E-sim в Китае, то без впн не видать вам инстаграма и телеграма.</li>
+        </ul>
+      </div>
+      <div class="tip-card">
+        <span class="label">Билеты</span>
+        <h3>Входные билеты в парки</h3>
+        <p>По возможности берите на Trip.com или в AliPay онлайн.</p>
+        <p>Внимательно читайте про место куда собираетесь идти. Если есть хоть малейший намек на то, что билеты могут закончится - обязательно мониторить и покупать заранее.</p>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <span class="label">Как добавить фото и видео</span>
+      Рядом с этим HTML-файлом создайте папку <code>photos</code>. Все галереи настраиваются в одном месте — в блоке <code>GALLERIES</code> в начале скрипта внизу этого файла.
+      <ol>
+        <li><b>Своё фото</b>: допишите строку с подписью в список <code>ours</code> нужного места — например, строка <code>"наша подпись",</code> у места <code>yungang</code> создаст слот под файл <code>photos/yungang-3.jpg</code>. Номер = позиция в списке.</li>
+        <li><b>Видео</b>: вместо строки впишите объект <code>{ cap:"подпись", video:true },</code> — он ждёт файл вида <code>photos/yungang-3.mp4</code>. Превью подтянется само из первого кадра видео. Пример уже стоит у горы Цзушань.</li>
+        <li><b>Справочное фото</b> (строгая рамка): файл вида <code>photos/yungang-official.jpg</code>.</li>
+        <li>Пока файла нет — на его месте стильная заглушка с именем нужного файла.</li>
+      </ol>
+      <span class="label" style="margin-top:14px">Просмотр</span>
+      Клик по любому фото открывает его крупно; клик по видео — запускает в том же окне (без автозапуска в галерее). Внутри листается стрелками ← →, закрывается на <code>Esc</code> или клик по фону.
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- лайтбокс для просмотра фото и видео -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр медиа">
+  <span class="lb-count" id="lb-count"></span>
+  <button class="lb-close" id="lb-close" aria-label="Закрыть">&times;</button>
+  <button class="lb-nav lb-prev" id="lb-prev" aria-label="Предыдущее">&#8249;</button>
+  <button class="lb-nav lb-next" id="lb-next" aria-label="Следующее">&#8250;</button>
+  <div class="lb-stage" id="lb-stage"></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Китай глазами друзей · 游记 · 2025–2026</span>
+    <span class="mono" style="font-size:.72rem">Датун · Циньхуандао · Шанхай · Санья</span>
+  </div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* =====================================================================
+   ФОТО И ВИДЕО — ЕДИНОЕ МЕСТО НАСТРОЙКИ
+   ---------------------------------------------------------------------
+   Для каждого места:
+     zh       — иероглиф на заглушке
+     official — подпись справочного фото (файл photos/<ключ>-official.jpg)
+                поставьте null, если справочное фото не нужно
+     ours     — список ВАШИХ фото/видео. Каждый элемент = один слот.
+
+   ФОТО — просто строка с подписью:
+       "тот самый 17-метровый",
+     Первая строка -> photos/<ключ>-1.jpg, вторая -> -2.jpg и т.д.
+
+   ВИДЕО — объект с пометкой video:true:
+       { cap:"как мы поднимались", video:true },
+     Ждёт файл photos/<ключ>-1.mp4 (номер = позиция в списке, как у фото).
+     Превью берётся автоматически из первого кадра видео — ничего
+     задавать не нужно. Если хочется своё превью — poster:"photos/имя.jpg".
+
+   Чтобы добавить — допишите строку/объект. Чтобы убрать — удалите.
+   Порядок в списке = порядок в галерее и при перелистывании.
+   ===================================================================== */
+const GALLERIES = {
+  /* --- Датун --- */
+  datong: { zh:"城", official:"Крепостная стена Датуна", ours:[
+    "Поездка на скоростном поезде",
+    "Добро пожаловать в Датун!",
+    { cap:"Храмовый комплекс", video:true},
+    "Фотокарточка для семейного альбома: «родители в Китае 2025»",
+    "Восхищаемся красотой"
+  ]},
+  yungang: { zh:"佛", official:"Гроты Юньган", ours:[
+    { cap:"Тот самый 17-метровый", video:true},
+    "Куда приходится добираться, чтобы вайбово покурить",
+    "Сотни будд вокруг",
+    "Внимание на левый нижний угол",
+    "Даже дождь не помешал",
+  ]},
+  pagoda: { zh:"塔", official:"Пагода Шакьямуни, уезд Инсянь", ours:[
+    { cap:"68 метров дерева без единого гвоздя", video:true},
+    "В жизни она правда величественная",
+    "Смешные львы защитники",
+    "Пускают только на первый этаж"
+  ]},
+  hengshan: { zh:"山", official:"Северная Хэншань, Шаньси", ours:[
+    "Полный маршрут. Без учета перерывов",
+    "Это точно того стоило",
+    "Небольшие храмы и беседки по всему спуску",
+    { cap:"Лестница 100 ступеней", video:true},
+    "Такие красивые мы",
+    "Такое еще вот есть"
+  ]},
+  xuankong: { zh:"悬", official:"Сюанькун-сы, «Висячий монастырь»", ours:[
+    "Правда висит, мы проверили",
+    { cap:"Поездка на такси в этих местах тоже отдельное удовольствие", video:true},
+    "Принцесса в замке",
+    "Вид на крыши",
+    "Это мы идем туда, не зная что будем стоять в очереди больше часа"
+  ]},
+  ninedragon: { zh:"龙", official:"Стена девяти драконов", ours:[
+    "Рожденный в год дракона",
+    "Вроде как воины богов",
+    "Старые сторожевые башни",
+    "Дворец, куда не попали",
+    "Коротко о любви Китая к электровелосипедам",
+    "Обсуждаем важные вопросы"
+  ]},
+  /* --- Циньхуандао --- */
+  qhdbeach: { zh:"海", official:"Побережье Бохайского залива", ours:[
+    "Тут нам уже кричат, что мы нарушаем правила",
+    "Спокойное и теплое море",
+    "Кусочек набережной"
+
+  ]},
+  biluota: { zh:"螺", official:"Билуота (Biluo Ta), Бэйдайхэ", ours:[
+    "Инстаграм одобряет",
+    "Фотокарточка для семейного альбома: «родители в Китае 2025» - 2",
+    "С новым другом",
+    "Она экспонат - я её фанат"
+    
+  ]},
+  zushan: { zh:"祖", official:"Цзушань (祖山), Хэбэй", ours:[
+    { cap:"Горы горы горы", video:true},
+    { cap:"Вот такие олени", video:true},
+    { cap:"Вот такие ламы", video:true},
+    "Хребет сзади видите? Мы поднимались",
+    "Хиханьки да хаханьки",
+    "Что-то вдохновляющее на китайском",
+    "Она экспонат - я её фанат - 2",
+    "ГОРЫ!",
+    "Неожиданно - храм",
+    "Обожаю такие виды",
+    "Внутреннее спокойствие",
+    "Фотокарточка для семейного альбома: «родители в Китае 2025» - 3",
+    { cap:"Какже хочется туда вернуться", video:true },
+    { cap:"Не хотел терять панаму", video:true },
+    { cap:"Смотреть со звком!", video:true },
+    "Кошка греется на солнце",
+    "Точка интереса обнаружена",
+    "Екарный бабай....",
+    "Награда на верху",
+    { cap:"Оно того стоило", video:true },
+    "Только Симбы в руках не хватает",
+    "на что только не пойдут парни, чтобы вайбово покурить",
+    { cap:"О, тут че, водопад?", video:true },
+    "На обратном пути",
+  ]},
+  laolongtou: { zh:"龙", official:"Лаолунтоу, Шаньхайгуань", ours:[
+    "Мы там были, вот подтверждение",
+    "Тут тоже храмы",
+    "Мальчик с кокосом",
+    "И ведь кто-то туда по жаре идет...",
+    "Она экспонат - я её фанат - 3"
+  ]},
+  qhdfinal: { zh:"蜇", official:null, ours:[
+    "Русалка",
+    "Вьючный мулл",
+    "Вкусное мороженное",
+    "Причина, по которой купаться можно только в огороженных местах",
+    { cap:"Море", video:true },
+    
+  ]},
+  /* --- Шанхай --- */
+  nanjing: { zh:"街", official:"Нанкин-роуд, вечерняя подсветка", ours:[
+    "Огромный кот",
+    "Кошка в Шанхае",
+    "Прикольный!"
+  ]},
+  bund: { zh:"滩", official:"Вайтань и вид на Пудун", ours:[
+    { cap:"Вид с главной набережной", video:true },
+    "На открытку",
+    "Яйцо",
+    "Причина фоток с яйцом",
+    "Фотокарточка для семейного альбома: «родители в Китае 2026»",
+    "Кошка смеется",
+    "Еще немного набережной"
+
+  ]},
+  jingan: { zh:"寺", official:"Цзинъань среди небоскрёбов", ours:[
+    "Приятное спокойствие внутри шумного города",
+    "Люди на счастье закидывают моентки на эту штуку в центре",
+    "Сокровище императора",
+    "Масштаб поражает",
+    "Фотокарточка для семейного альбома: «родители в Китае 2026» - 2",
+
+  ]},
+  yuyuan: { zh:"园", official:"Сад Юйюань", ours:[
+    "Удивительно красиво",
+    "Она экспонат - я её фанат - 4",
+    "Фотка с другом",
+    "Фотка с другом - 2",
+    "Я так счастлив, что они сохранили эту красоту",
+    "Нет слов, одни эмоции",
+    "Птички не настоящие",
+    "Удивительная часть мегаполиса",
+  ]},
+  orangery: { zh:"花", official:null, ours:[
+    "Кошка в дикой природе",
+    "Очередной друг",
+    "Красота!",
+    "ОЧЕНЬ много растений",
+    "Фотокарточка для семейного альбома: «родители в Китае 2026» - 3"
+  ]},
+  wildpark: { zh:"熊", official:"Shanghai Wild Animal Park", ours:[
+    "Я хочу такого домой!",
+    { cap:"Очень милые", video:true },
+    { cap:"Жаль нельзя было гладить", video:true },
+    { cap:"Играют", video:true },
+    { cap:"Самый голодный", video:true },
+    "Во время сафари",
+    { cap:"Такой красивый!", video:true },
+    { cap:"Мы не рискнули в таком джипе ехать", video:true },
+    { cap:"Суету наводят", video:true },
+    { cap:"Потом еще кунгуру кормили", video:true },
+    { cap:"А сначала она их пугалась", video:true },
+    "Такие классные слоны!",
+    "Еще слон!"
+  ]},
+  zhujiajiao: { zh:"桥", official:"Чжуцзяцзяо", ours:[
+    "Даже и не скажешь, что тут везде скрыты магазины",
+    { cap:"Лодки красивые", video:true },
+    "Уголок спокойствия",
+    "Фотка на новую аватарку",
+    "Тут можно было кормить рыб",
+    "Папарции везде",
+  ]},
+  guangfulin: { zh:"古", official:"Гуанфулинь, Сунцзян", ours:[
+    "Сфоткай типо крутой",
+    "Принцесса потерялась",
+    "Она экспонат - я её фанат - 5",
+    "Изучаю исскуство",
+    "Неожиданный музей картин. Вроде даже можно покупать их",
+    "Главный музей, уходящий под воду",
+    "Места реальных раскопок",
+    "Ужастик",
+    "Красивые инсталяции"
+  ]},
+  walk: { zh:"路", official:null, ours:[
+    "",
+    "",
+    "",
+    { cap:"", video:true },
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    { cap:"Лодки красивые", video:true },
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+  ]},
+};
+
+/* ---------- сборка галерей ---------- */
+// нормализуем элемент списка ours: строка -> фото; объект -> как задано
+function normItem(item, key, n){
+  const o = (typeof item === 'string') ? { cap:item } : Object.assign({}, item);
+  o.video = !!o.video;
+  o.file  = o.file  || `photos/${key}-${n}.${o.video ? 'mp4' : 'jpg'}`;
+  o.zh    = o.zh;   // берётся из места ниже, если не задано
+  return o;
+}
+
+function buildGalleries(){
+  document.querySelectorAll('.gallery[data-place]').forEach(el=>{
+    const key = el.dataset.place, g = GALLERIES[key];
+    if(!g){ el.remove(); return; }
+    el.innerHTML = '';
+    const items = []; // порядок для лайтбокса: сначала справочное, потом наши
+
+    if(g.official){
+      const of = { kind:'official', file:`photos/${key}-official.jpg`, cap:g.official, zh:g.zh, video:false, poster:null };
+      items.push(of);
+      el.appendChild(makeFig(of, 'official'));
+    }
+    const solo = g.ours.length === 1;
+    g.ours.forEach((raw,i)=>{
+      const it = normItem(raw, key, i+1);
+      it.kind = 'ours'; it.zh = it.zh || g.zh;
+      const cls = 'ours' + (solo ? ' wide solo' : '');
+      items.push(it);
+      el.appendChild(makeFig(it, cls));
+    });
+
+    // регистрируем группу для перелистывания в лайтбоксе
+    const groupId = LB_GROUPS.length;
+    LB_GROUPS.push(items);
+    el.querySelectorAll('figure.ph').forEach((f,idx)=>{
+      f.dataset.group = groupId; f.dataset.idx = idx;
+    });
+  });
+}
+
+// строит одну карточку (фото или видео) с заглушкой при отсутствии файла
+function makeFig(it, cls){
+  const f = document.createElement('figure');
+  f.className = 'ph ' + cls + (it.video ? ' isvideo' : '');
+  f.dataset.zh = it.zh; f.dataset.file = it.file;
+
+  const media = document.createElement('div');
+  media.className = 'media';
+
+  if(it.video){
+    // превью = первый кадр самого видео (без ручных постеров).
+    // #t=0.1 показывает кадр; preload=metadata тянет только заголовок, не весь файл.
+    const v = document.createElement('video');
+    v.src = it.file + '#t=0.1';
+    v.muted = true; v.playsInline = true; v.preload = 'metadata';
+    v.setAttribute('tabindex','-1');
+    v.classList.add('preview-vid');
+    v.addEventListener('error', ()=> markEmpty(f, media, it, true));
+    if(it.poster) v.poster = it.poster;
+    media.appendChild(v);
+
+    const b = document.createElement('span');
+    b.className = 'badge'; b.textContent = 'ВИДЕО';
+    media.appendChild(b);
+  } else {
+    const img = document.createElement('img');
+    img.alt = it.cap || '';
+    img.loading = 'lazy';
+    img.src = it.file;
+    img.addEventListener('error', ()=> markEmpty(f, media, it, false));
+    media.appendChild(img);
+  }
+
+  const fc = document.createElement('figcaption');
+  fc.textContent = it.cap || '';
+
+  f.appendChild(media); f.appendChild(fc);
+  f.addEventListener('click', ()=>{
+    if(f.classList.contains('empty')) return; // пустой слот не открываем
+    openLightbox(+f.dataset.group, +f.dataset.idx);
+  });
+  return f;
+}
+
+function markEmpty(f, media, it, isVideo){
+  if(f.classList.contains('empty')) return;
+  f.classList.add('empty');
+  const m = media.querySelector('img, video'); if(m) m.remove();
+  const badge = media.querySelector('.badge'); if(badge) badge.remove();
+  const fill = document.createElement('div');
+  fill.className = 'fill';
+  fill.innerHTML = '<span class="zh">'+(it.zh||'照')+'</span><span class="fn">'+it.file+'</span>';
+  media.insertBefore(fill, media.firstChild);
+}
+
+/* ---------- лайтбокс ---------- */
+const LB_GROUPS = [];
+let lbGroup = 0, lbIdx = 0;
+const lb = document.getElementById('lb');
+const lbStage = document.getElementById('lb-stage');
+const lbCount = document.getElementById('lb-count');
+
+function openLightbox(group, idx){
+  lbGroup = group; lbIdx = idx;
+  // разгружаем ВСЕ превью-видео на странице, чтобы декодер занимался только плеером
+  document.querySelectorAll('video.preview-vid').forEach(v=>{
+    if(!v.dataset.src){ v.dataset.src = v.getAttribute('src'); }
+    v.removeAttribute('src'); v.load();
+  });
+  renderLightbox();
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox(){
+  lb.classList.remove('open');
+  const pv = lbStage.querySelector('video'); if(pv){ pv.pause(); pv.removeAttribute('src'); pv.load(); }
+  lbStage.innerHTML = '';        // убирает видео из плеера
+  document.body.style.overflow = '';
+  // возвращаем превью-кадры карточек
+  document.querySelectorAll('video.preview-vid').forEach(v=>{
+    if(v.dataset.src && !v.getAttribute('src')){ v.setAttribute('src', v.dataset.src); v.load(); }
+  });
+}
+function stepLightbox(d){
+  const items = LB_GROUPS[lbGroup];
+  lbIdx = (lbIdx + d + items.length) % items.length;
+  renderLightbox();
+}
+function renderLightbox(){
+  const items = LB_GROUPS[lbGroup];
+  const it = items[lbIdx];
+  const prev = lbStage.querySelector('video'); if(prev){ prev.pause(); prev.removeAttribute('src'); prev.load(); }
+  lbStage.innerHTML = '';
+  let node;
+  if(it.video){
+    node = document.createElement('video');
+    node.src = it.file;
+    node.controls = true; node.playsInline = true; node.preload = 'auto';
+    // запускаем только когда набралось достаточно данных — иначе рывки в начале
+    node.addEventListener('canplay', ()=>{ node.play().catch(()=>{}); }, { once:true });
+    node.addEventListener('error', ()=>{ node.replaceWith(missingNote(it)); });
+  } else {
+    node = document.createElement('img');
+    node.src = it.file; node.alt = it.cap || '';
+    node.addEventListener('error', ()=>{ node.replaceWith(missingNote(it)); });
+  }
+  lbStage.appendChild(node);
+  const cap = document.createElement('div');
+  cap.className = 'lb-cap' + (it.kind === 'official' ? ' ref-cap' : '');
+  cap.textContent = it.cap || '';
+  lbStage.appendChild(cap);
+  lbCount.textContent = (lbIdx+1) + ' / ' + items.length;
+  // стрелки прячем, если элемент один
+  const one = items.length < 2;
+  document.getElementById('lb-prev').style.display = one ? 'none' : '';
+  document.getElementById('lb-next').style.display = one ? 'none' : '';
+}
+function missingNote(it){
+  const d = document.createElement('div');
+  d.style.cssText = 'color:#EFEDE5;font-family:IBM Plex Mono,monospace;font-size:.85rem;text-align:center;padding:60px 30px;border:1px dashed rgba(255,255,255,.3);border-radius:8px';
+  d.innerHTML = 'Файл ещё не добавлен:<br><br><b>'+it.file+'</b>';
+  return d;
+}
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+document.getElementById('lb-prev').addEventListener('click', ()=>stepLightbox(-1));
+document.getElementById('lb-next').addEventListener('click', ()=>stepLightbox(1));
+lb.addEventListener('click', e=>{ if(e.target === lb) closeLightbox(); });
+document.addEventListener('keydown', e=>{
+  if(!lb.classList.contains('open')) return;
+  if(e.key === 'Escape') closeLightbox();
+  else if(e.key === 'ArrowLeft') stepLightbox(-1);
+  else if(e.key === 'ArrowRight') stepLightbox(1);
+});
+
+/* ---------- вкладки ---------- */
+let mapReady = false;
+function openTab(id){
+  if(!document.getElementById(id)) id = 'home';
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active', s.id===id));
+  document.querySelectorAll('nav .tabbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+  history.replaceState(null,'','#'+id);
+  window.scrollTo({top:0,behavior:'instant'});
+  if(id==='home' && mapReady) setTimeout(()=>MAP.invalidateSize(), 60);
+}
+document.querySelectorAll('nav [data-tab]').forEach(b=>{
+  b.addEventListener('click', ()=>openTab(b.dataset.tab));
+});
+window.addEventListener('hashchange', ()=>openTab(location.hash.slice(1)||'home'));
+
+/* ---------- карта ---------- */
+const C = { datong:'#A23A24', qhd:'#2E5E8C', shanghai:'#42499E', sanya:'#127C64', transit:'#7C7E74' };
+const PLACES = [
+  /* Датун и окрестности */
+  {n:'Датун · старый город', note:'крепость, храмы, стена 9 драконов', lat:40.093, lng:113.298, g:'datong'},
+  {n:'Гроты Юньган', note:'51 000 будд в скале', lat:40.110, lng:113.132, g:'datong'},
+  {n:'Пагода Шакьямуни', note:'968 лет без единого гвоздя', lat:39.565, lng:113.185, g:'datong'},
+  {n:'Гора Хэншань', note:'северная священная гора', lat:39.673, lng:113.735, g:'datong'},
+  {n:'Висячий храм Сюанькун-сы', note:'храм на отвесной скале', lat:39.663, lng:113.702, g:'datong'},
+  /* Циньхуандао */
+  {n:'Циньхуандао · набережная', note:'море, пляжи и медузы', lat:39.918, lng:119.605, g:'qhd'},
+  {n:'Парк Билуота', note:'чисто для фоток', lat:39.822, lng:119.521, g:'qhd'},
+  {n:'Гора Цзушань', note:'лучший день и ДОФИГИЩА ступеней', lat:40.187, lng:119.284, g:'qhd'},
+  {n:'Лаолунтоу', note:'стена входит в море', lat:39.968, lng:119.796, g:'qhd'},
+  /* Шанхай */
+  {n:'Нанкин-роуд и Вайтань', note:'огни, набережная, небоскрёбы', lat:31.237, lng:121.483, g:'shanghai'},
+  {n:'Храм Цзинъань', note:'храм среди небоскрёбов', lat:31.223, lng:121.445, g:'shanghai'},
+  {n:'Сад Юйюань', note:'волшебный сад Мин', lat:31.227, lng:121.492, g:'shanghai'},
+  {n:'Парк дикой природы', note:'панды! обязательно!', lat:31.052, lng:121.723, g:'shanghai'},
+  {n:'Чжуцзяцзяо', note:'перехайпленная «Венеция»', lat:31.111, lng:121.054, g:'shanghai'},
+  {n:'Парк Гуанфулинь', note:'музей под водой', lat:31.063, lng:121.194, g:'shanghai'},
+  /* Санья — в планах */
+  {n:'Санья', note:'база: пляжи и курорт', lat:18.253, lng:109.512, g:'sanya', plan:true},
+  {n:'Остров обезьян', note:'канатка над морем', lat:18.400, lng:109.995, g:'sanya', plan:true},
+  {n:'Лесопарк Ялунвань', note:'джунгли и подвесной мост', lat:18.259, lng:109.652, g:'sanya', plan:true},
+  {n:'Центр буддизма Наньшань', note:'108-метровая Гуаньинь в море', lat:18.302, lng:109.194, g:'sanya', plan:true},
+  /* транзит */
+  {n:'Пекин', note:'транзит: прилёт и пересадки', lat:39.904, lng:116.407, g:'transit'},
+  {n:'Тяньцзинь', note:'незапланированная ночёвка', lat:39.125, lng:117.199, g:'transit'},
+  {n:'Хайкоу', note:'план: прилёт, поезд до Саньи', lat:20.044, lng:110.342, g:'transit', plan:true},
+];
+const TAB_OF = { datong:'datong', qhd:'qhd', shanghai:'shanghai', sanya:'sanya' };
+const GNAME = { datong:'Датун', qhd:'Циньхуандао', shanghai:'Шанхай', sanya:'Санья' };
+let MAP;
+function initMap(){
+  if(typeof L === 'undefined'){
+    document.getElementById('map').style.display='none';
+    document.getElementById('map-fallback').style.display='block';
+    return;
+  }
+  MAP = L.map('map', {scrollWheelZoom:true, attributionControl:true}).setView([30.5, 113.5], 4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 18,
+    attribution:'&copy; OpenStreetMap &copy; CARTO'
+  }).addTo(MAP);
+
+  /* пунктирные линии маршрутов */
+  const seg = (pts,color)=>L.polyline(pts,{color,weight:2,dashArray:'5 7',opacity:.55}).addTo(MAP);
+  seg([[39.904,116.407],[40.093,113.298]], C.datong);                       // Пекин -> Датун
+  seg([[39.904,116.407],[39.918,119.605],[39.125,117.199],[39.904,116.407]], C.qhd); // Пекин -> ЦХД -> Тяньцзинь -> Пекин
+  seg([[20.044,110.342],[18.253,109.512]], C.sanya);                         // Хайкоу -> Санья
+
+  PLACES.forEach(p=>{
+    const color = C[p.g] || C.transit;
+    const m = L.circleMarker([p.lat,p.lng], {
+      radius: p.g==='transit' ? 5 : 8,
+      color, weight:2,
+      fillColor: color,
+      fillOpacity: p.plan ? 0.15 : 0.85,
+      dashArray: p.g==='transit' ? '2 3' : null,
+    }).addTo(MAP);
+    let html = '<span class="pp-name">'+p.n+(p.plan?' · в планах':'')+'</span>'
+             + '<span class="pp-note">'+p.note+'</span>';
+    if(TAB_OF[p.g]) html += '<a class="pp-open" onclick="openTab(\''+TAB_OF[p.g]+'\')">Глава: '+GNAME[p.g]+' →</a>';
+    m.bindPopup(html);
+  });
+  mapReady = true;
+}
+
+/* ---------- старт ---------- */
+buildGalleries();
+initMap();
+openTab(location.hash.slice(1) || 'home');
+</script>
+</body>
+</html>
