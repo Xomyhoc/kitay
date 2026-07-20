@@ -1,0 +1,42 @@
+/* Дополнения к перенесённому один в один reader.css.
+   Здесь только то, чего не было в статичной версии: пометки черновиков,
+   ссылка в админку и сообщение о недоступном файле в лайтбоксе.
+   Ничего из reader.css тут не переопределяется. */
+
+.draft-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #6E5A17;
+  background: #F1EAD3;
+  border: 1px dashed #BCA24C;
+  border-radius: 99px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+nav a.tabbtn.admin-link {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+nav a.tabbtn.admin-link:hover { color: var(--ink); }
+
+.lb-missing {
+  color: #EFEDE5;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .85rem;
+  text-align: center;
+  padding: 60px 30px;
+  border: 1px dashed rgba(255, 255, 255, .3);
+  border-radius: 8px;
+}

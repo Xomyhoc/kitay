@@ -1,0 +1,36 @@
+<%
+/* Галерея места. Порядок и разметка повторяют makeFig() из исходного index.html:
+   сначала справочное фото в строгой рамке, затем «наши» снимки на скотче.
+   Единственное отличие — HTML приходит с сервера, а не собирается в браузере. */
+const items = it.media;
+const ours = items.filter(m => m.kind === 'ours');
+const solo = ours.length === 1;
+%>
+<% if (items.length) { %>
+<div class="gallery">
+  <% for (const m of items) { %>
+    <% const cls = m.kind === 'official' ? 'official' : 'ours' + (solo ? ' wide solo' : '') %>
+  <figure class="ph <%= cls %><%= m.isVideo ? ' isvideo' : '' %>"
+          data-zh="<%= m.zh %>"
+          data-src="<%= m.src %>"
+          data-caption="<%= m.caption %>"
+          data-kind="<%= m.kind %>"
+          data-video="<%= m.isVideo ? '1' : '0' %>">
+    <div class="media">
+      <% if (m.isVideo) { %>
+        <%/* превью — первый кадр (#t=0.1) либо готовый постер; preload=metadata,
+             чтобы лента не тянула сами ролики */%>
+        <video src="<%= m.src %><%= m.poster ? '' : '#t=0.1' %>"<% if (m.poster) { %> poster="<%= m.poster %>"<% } %>
+               muted playsinline preload="metadata" tabindex="-1"
+               controlslist="nodownload noremoteplayback" disablepictureinpicture
+               class="preview-vid"></video>
+        <span class="badge">ВИДЕО</span>
+      <% } else { %>
+        <img src="<%= m.thumb || m.src %>" alt="<%= m.caption %>" loading="lazy" draggable="false">
+      <% } %>
+    </div>
+    <figcaption><%= m.caption %></figcaption>
+  </figure>
+  <% } %>
+</div>
+<% } %>

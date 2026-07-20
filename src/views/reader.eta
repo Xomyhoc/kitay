@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="<%= it.s['site.lang'] %>">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= it.s['site.title'] %></title>
+<%/* Шрифты и Leaflet отдаются с самого сервиса: в части стран внешние CDN
+     недоступны, а без Prata/IBM Plex/Caveat страница теряет типографику. */%>
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/reader.css">
+<link rel="stylesheet" href="/static/reader-extra.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap" role="tablist">
+    <button class="brand" data-tab="home"><%= it.s['site.brand'] %></button>
+    <button class="tabbtn" data-tab="home" data-accent="#22241F"><%= it.s['site.homeLabel'] %></button>
+    <% for (const trip of it.trips) { %>
+    <button class="tabbtn" data-tab="<%= trip.slug %>" data-accent="<%= trip.accentHex %>"><%= trip.title %></button>
+    <% } %>
+    <% if (it.tips.length) { %>
+    <button class="tabbtn" data-tab="tips" data-accent="#9A7A2E"><%= it.s['site.tipsLabel'] %></button>
+    <% } %>
+    <% if (it.user) { %>
+    <a class="tabbtn admin-link" href="/admin"><%= it.t('adminLink') %></a>
+    <% } %>
+  </div>
+</nav>
+
+<!-- ==================== ВКЛАДКА: ГЛАВНАЯ ==================== -->
+<div class="tab" id="home">
+  <header class="hero">
+    <div class="wrap">
+      <span class="label kicker"><%= it.s['site.kicker'] %></span>
+      <h1><%= it.s['site.heroTitle'] %></h1>
+      <% if (it.s['site.heroSub']) { %>
+      <p class="sub"><%= it.s['site.heroSub'] %></p>
+      <% } %>
+      <% if (it.s['site.sealGlyph']) { %>
+      <div class="seal" aria-hidden="true"><%= it.s['site.sealGlyph'] %></div>
+      <% } %>
+
+      <% if (it.routes.length) { %>
+      <div class="routes">
+        <% it.routes.forEach(function(route, i) { %>
+        <div class="route r<%= i + 1 %>">
+          <span class="rt" style="background:<%= route.accentHex %>"><%= route.label %></span>
+          <span class="path">
+            <% route.segments.forEach(function(seg, j) { %>
+              <% if (j > 0) { %><span class="arr"><%= seg.sep || '→' %></span><% } %>
+              <% if (seg.accentHex) { %><b style="color:<%= seg.accentHex %>"><%= seg.text %></b><% } else { %><%= seg.text %><% } %>
+            <% }) %>
+          </span>
+        </div>
+        <% }) %>
+      </div>
+      <% } %>
+
+      <div class="map-block">
+        <span class="label" style="color:var(--ink)"><%= it.s['site.mapLabel'] %></span>
+        <div id="map" role="application" aria-label="<%= it.t('mapAria') %>"></div>
+        <div id="map-fallback"><%= it.s['site.mapFallback'] %></div>
+        <div class="map-legend">
+          <% for (const trip of it.trips) { %>
+          <span class="<%= trip.status === 'planned' ? '' : 'lg-full' %>" style="color:<%= trip.accentHex %>"><i></i><%= trip.title %><%= trip.status === 'planned' ? ' · ' + it.t('planned') : '' %></span>
+          <% } %>
+          <% if (it.map.points.some(function(p){ return p.transit })) { %>
+          <span style="color:var(--ink-soft)"><i style="border-style:dashed"></i><%= it.s['site.transitLabel'] %></span>
+          <% } %>
+        </div>
+        <p class="hint"><%= it.s['site.mapHint'] %></p>
+      </div>
+
+      <% if (it.s['site.howToHtml']) { %>
+      <div class="note-box" style="margin-top:40px">
+        <span class="label" style="color:var(--cinnabar)"><%= it.s['site.howToLabel'] %></span>
+        <%~ it.s['site.howToHtml'] %>
+      </div>
+      <% } %>
+    </div>
+  </header>
+</div>
+
+<% for (const trip of it.trips) { %>
+<div class="tab" id="<%= trip.slug %>">
+<section class="chapter" data-acc="<%= trip.accent %>"<% if (trip.accent === 'custom') { %> style="--acc:<%= trip.accentHex %>;--acc-soft:color-mix(in srgb, <%= trip.accentHex %> 9%, var(--paper))"<% } %>>
+  <div class="wrap">
+    <div class="ch-head">
+      <% if (trip.kicker) { %><span class="label"><%= trip.kicker %></span><% } %>
+      <h2><%= trip.title %><% if (trip.zhGlyph) { %> <span class="zh"><%= trip.zhGlyph %></span><% } %></h2>
+      <% if (it.user && !trip.published) { %><span class="draft-badge"><%= it.t('draft') %></span><% } %>
+    </div>
+    <%~ trip.introHtml || '' %>
+
+    <% for (const day of trip.days) { %>
+      <% if (day.label) { %>
+    <div class="day">
+      <span class="label"><%= day.label %></span>
+      <% for (const place of day.places) { %>
+      <%~ include('./partials/place', { place: place, showDraftBadge: !!it.user, t: it.t }) %>
+      <% } %>
+    </div>
+      <% } else { %>
+      <% for (const place of day.places) { %>
+      <%~ include('./partials/place', { place: place, showDraftBadge: !!it.user, t: it.t }) %>
+      <% } %>
+      <% } %>
+    <% } %>
+
+    <% if (trip.planCards.length) { %>
+    <div class="plan-grid">
+      <% for (const card of trip.planCards) { %>
+      <div class="plan-card">
+        <% if (card.label) { %><span class="label"><%= card.label %></span><% } %>
+        <h3><%= card.title %></h3>
+        <%~ card.bodyHtml || '' %>
+      </div>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+</section>
+</div>
+<% } %>
+
+<% if (it.tips.length) { %>
+<!-- ==================== ВКЛАДКА: СОВЕТЫ ==================== -->
+<div class="tab" id="tips">
+<section class="chapter" data-acc="gold">
+  <div class="wrap">
+    <div class="ch-head">
+      <% if (it.s['site.tipsKicker']) { %><span class="label"><%= it.s['site.tipsKicker'] %></span><% } %>
+      <h2><%= it.s['site.tipsTitle'] %><% if (it.s['site.tipsGlyph']) { %> <span class="zh"><%= it.s['site.tipsGlyph'] %></span><% } %></h2>
+    </div>
+    <%~ it.s['site.tipsIntro'] || '' %>
+
+    <div class="tips-grid">
+      <% for (const tip of it.tips) { %>
+      <div class="tip-card">
+        <% if (tip.categoryLabel) { %><span class="label"><%= tip.categoryLabel %></span><% } %>
+        <h3><%= tip.title %></h3>
+        <%~ tip.bodyHtml || '' %>
+        <% if (tip.items.length) { %>
+        <ul>
+          <%/* перенос строки между пунктами повторяет исходную вёрстку:
+               без него textContent склеивает соседние пункты без пробела */%>
+          <% for (const item of tip.items) { %><li><%~ item %></li>
+          <% } %>
+        </ul>
+        <% } %>
+        <% if (tip.soonBadge) { %><span class="soon"><%= tip.soonBadge %></span><% } %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+</div>
+<% } %>
+
+<!-- лайтбокс для просмотра фото и видео -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="<%= it.t('lightboxAria') %>" data-missing-text="<%= it.t('mediaMissing') %>">
+  <span class="lb-count" id="lb-count"></span>
+  <button class="lb-close" id="lb-close" aria-label="<%= it.t('close') %>">&times;</button>
+  <button class="lb-nav lb-prev" id="lb-prev" aria-label="<%= it.t('prev') %>">&#8249;</button>
+  <button class="lb-nav lb-next" id="lb-next" aria-label="<%= it.t('next') %>">&#8250;</button>
+  <div class="lb-stage" id="lb-stage"></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span><%= it.s['site.footerLeft'] %></span>
+    <span class="mono" style="font-size:.72rem"><%= it.s['site.footerRight'] %></span>
+  </div>
+</footer>
+
+<script id="map-data" type="application/json"><%~ it.mapJson %></script>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/reader.js"></script>
+</body>
+</html>

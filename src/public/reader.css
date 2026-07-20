@@ -1,0 +1,416 @@
+:root{
+  --paper:#EFEDE5;
+  --paper-deep:#E7E4DA;
+  --ink:#22241F;
+  --ink-soft:#5C5E55;
+  --line:#D5D2C5;
+  --white:#FBFAF6;
+  --cinnabar:#A23A24;
+  --sea:#2E5E8C;
+  --night:#42499E;
+  --jade:#127C64;
+  --gold:#9A7A2E;
+  --acc:var(--cinnabar);
+  --acc-soft:color-mix(in srgb, var(--acc) 9%, var(--paper));
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:1.02rem;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--cinnabar);color:var(--white)}
+
+.wrap{max-width:880px;margin:0 auto;padding:0 22px}
+.mono{font-family:'IBM Plex Mono',monospace}
+.label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--acc);font-weight:500;
+}
+:focus-visible{outline:2px solid var(--cinnabar);outline-offset:2px}
+
+/* ---------- вкладки: панель ---------- */
+nav{
+  position:sticky;top:0;z-index:1000;
+  background:color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+nav .wrap{
+  display:flex;align-items:center;gap:4px;
+  overflow-x:auto;padding-top:12px;padding-bottom:12px;
+  scrollbar-width:none;
+}
+nav .wrap::-webkit-scrollbar{display:none}
+nav .brand{
+  font-family:'Prata',serif;font-size:.95rem;color:var(--ink);
+  margin-right:auto;white-space:nowrap;cursor:pointer;
+  background:none;border:none;padding:0 10px 0 0;
+}
+nav button.tabbtn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-soft);background:none;cursor:pointer;
+  padding:5px 12px;border-radius:99px;white-space:nowrap;
+  border:1px solid transparent;
+  transition:color .2s,border-color .2s,background .2s;
+}
+nav button.tabbtn:hover{color:var(--ink);border-color:var(--line)}
+nav button.tabbtn.active{color:var(--white);border-color:transparent}
+nav button.tabbtn.active[data-tab="home"]{background:var(--ink)}
+nav button.tabbtn.active[data-tab="datong"]{background:var(--cinnabar)}
+nav button.tabbtn.active[data-tab="qhd"]{background:var(--sea)}
+nav button.tabbtn.active[data-tab="shanghai"]{background:var(--night)}
+nav button.tabbtn.active[data-tab="sanya"]{background:var(--jade)}
+nav button.tabbtn.active[data-tab="tips"]{background:var(--gold)}
+
+/* ---------- вкладки: секции ---------- */
+.tab{display:none}
+.tab.active{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- главная ---------- */
+header.hero{padding:70px 0 40px;position:relative}
+.hero .kicker{color:var(--cinnabar);margin-bottom:18px;display:block}
+.hero h1{
+  font-family:'Prata',serif;font-weight:400;
+  font-size:clamp(2.4rem,7vw,4.2rem);
+  line-height:1.08;letter-spacing:-.01em;max-width:14ch;
+}
+.hero p.sub{margin-top:22px;max-width:54ch;color:var(--ink-soft);font-size:1.06rem}
+.hero .seal{
+  position:absolute;right:22px;top:74px;
+  width:84px;height:84px;border:3px solid var(--cinnabar);
+  color:var(--cinnabar);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.9rem;line-height:1;font-weight:600;
+  writing-mode:vertical-rl;transform:rotate(4deg);opacity:.9;
+  font-family:serif;
+}
+@media(max-width:640px){.hero .seal{width:60px;height:60px;font-size:1.3rem;top:64px}}
+
+/* три маршрута */
+.routes{margin-top:38px;border-top:1px solid var(--line)}
+.route{
+  display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;
+  padding:13px 0;border-bottom:1px solid var(--line);
+  font-family:'IBM Plex Mono',monospace;font-size:.74rem;
+  letter-spacing:.06em;color:var(--ink-soft);
+}
+.route .rt{
+  flex:none;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:500;padding:3px 10px;border-radius:99px;color:var(--white);
+}
+.route .path{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}
+.route b{font-weight:500}
+.route .arr{opacity:.55}
+.r1 .rt{background:var(--cinnabar)}
+.r2 .rt{background:var(--night)}
+.r3 .rt{background:var(--jade)}
+.c-datong{color:var(--cinnabar)}
+.c-sea{color:var(--sea)}
+.c-night{color:var(--night)}
+.c-jade{color:var(--jade)}
+
+/* карта */
+.map-block{margin-top:44px}
+.map-block .label{display:block;margin-bottom:12px}
+#map{
+  height:500px;border:1px solid var(--ink);
+  background:var(--paper-deep);z-index:1;
+}
+#map-fallback{
+  display:none;padding:20px;border:1px dashed var(--line);
+  color:var(--ink-soft);font-size:.9rem;margin-top:8px;
+}
+.map-legend{
+  display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+}
+.map-legend span{display:flex;align-items:center;gap:7px}
+.map-legend i{
+  width:11px;height:11px;border-radius:50%;flex:none;
+  border:2px solid currentColor;
+}
+.map-legend .lg-full i{background:currentColor}
+.leaflet-popup-content-wrapper{
+  background:var(--white);color:var(--ink);border-radius:8px;
+  font-family:'IBM Plex Sans',sans-serif;
+}
+.leaflet-popup-content{margin:12px 16px;line-height:1.45}
+.leaflet-popup-content .pp-name{font-family:'Prata',serif;font-size:1rem;display:block}
+.leaflet-popup-content .pp-note{font-size:.82rem;color:var(--ink-soft);display:block;margin-top:2px}
+.leaflet-popup-content a.pp-open{
+  display:inline-block;margin-top:8px;
+  font-family:'IBM Plex Mono',monospace;font-size:.64rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--white);background:var(--ink);
+  padding:4px 10px;border-radius:4px;text-decoration:none;cursor:pointer;
+}
+.hint{
+  margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:.68rem;
+  letter-spacing:.06em;color:var(--ink-soft);
+}
+
+/* ---------- главы ---------- */
+section.chapter{padding:64px 0 30px}
+section.chapter[data-acc="cinnabar"]{--acc:var(--cinnabar)}
+section.chapter[data-acc="sea"]{--acc:var(--sea)}
+section.chapter[data-acc="night"]{--acc:var(--night)}
+section.chapter[data-acc="jade"]{--acc:var(--jade)}
+section.chapter[data-acc="gold"]{--acc:var(--gold)}
+.ch-head{border-top:3px solid var(--acc);padding-top:22px;margin-bottom:14px}
+.ch-head .label{display:block;margin-bottom:10px}
+.ch-head h2{
+  font-family:'Prata',serif;font-weight:400;
+  font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.12;
+}
+.ch-head h2 .zh{color:var(--acc);white-space:nowrap}
+.ch-intro{margin-top:16px;max-width:64ch;color:var(--ink-soft)}
+.ch-intro b{color:var(--ink);font-weight:600}
+
+.day{margin-top:52px;padding-left:22px;border-left:2px solid var(--acc-soft);position:relative}
+.day::before{
+  content:'';position:absolute;left:-6px;top:6px;width:10px;height:10px;
+  border-radius:50%;background:var(--acc);
+}
+.day>.label{display:block;margin-bottom:4px}
+@media(max-width:640px){.day{padding-left:16px}}
+
+.place{margin-top:26px}
+.tab > .wrap > .place + .place, .tab .chapter .wrap > .place + .place{margin-top:56px}
+.place-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.place h3{font-family:'Prata',serif;font-weight:400;font-size:1.45rem;line-height:1.25}
+.verdict{
+  font-family:'IBM Plex Mono',monospace;font-size:.66rem;
+  letter-spacing:.12em;text-transform:uppercase;font-weight:500;
+  padding:4px 10px;border-radius:99px;white-space:nowrap;border:1px solid;
+}
+.verdict.must{color:#7A2917;border-color:#C4664F;background:#F3E3DD}
+.verdict.once{color:#6E5A17;border-color:#BCA24C;background:#F1EAD3}
+.verdict.skip{color:#5C5E55;border-color:#B9B6A9;background:#E8E6DC}
+.verdict.plan{color:#0E5C4B;border-color:#4E9C88;background:#DCEDE7}
+.place p.story{margin-top:14px;max-width:66ch}
+.place p.story + p.story{margin-top:10px}
+
+.ref{
+  margin-top:16px;padding:15px 19px;max-width:66ch;
+  background:var(--acc-soft);border-left:3px solid var(--acc);
+  font-size:.93rem;color:var(--ink);border-radius:0 6px 6px 0;
+}
+.ref .label{display:block;margin-bottom:4px}
+.ref p + p{margin-top:8px}
+
+.tip{margin-top:14px;max-width:66ch;font-size:.95rem;display:flex;gap:10px;align-items:baseline}
+.tip::before{
+  content:'СОВЕТ';flex:none;
+  font-family:'IBM Plex Mono',monospace;font-size:.64rem;letter-spacing:.14em;
+  color:var(--white);background:var(--acc);
+  padding:3px 8px;border-radius:4px;transform:translateY(-2px);
+}
+
+/* ---------- галереи ---------- */
+.gallery{
+  display:grid;gap:18px;margin-top:20px;
+  grid-template-columns:repeat(6,1fr);align-items:start;
+}
+.gallery figure{margin:0}
+figure.ph{position:relative}
+figure.ph img,figure.ph .media > video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+figure.ph.official{grid-column:span 4;border:1px solid var(--ink);background:var(--paper-deep)}
+figure.ph.official img,figure.ph.official .media > video{aspect-ratio:16/10}
+figure.ph.official figcaption{
+  display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+  padding:8px 12px;border-top:1px solid var(--ink);
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;
+  letter-spacing:.08em;color:var(--ink);background:var(--white);
+}
+figure.ph.official figcaption::after{
+  content:'СПРАВОЧНОЕ ФОТО';flex:none;color:var(--acc);letter-spacing:.14em;font-size:.6rem;
+}
+figure.ph.ours{
+  grid-column:span 2;background:var(--white);
+  padding:8px 8px 6px;box-shadow:0 2px 10px rgba(30,30,20,.14);
+  transform:rotate(-1.6deg);transition:transform .25s ease;
+}
+.gallery figure.ph.ours:nth-of-type(odd){transform:rotate(1.4deg)}
+figure.ph.ours:hover{transform:rotate(0) scale(1.02);z-index:2}
+figure.ph.ours::before{
+  content:'';position:absolute;left:50%;top:-10px;
+  width:78px;height:22px;transform:translateX(-50%) rotate(-2deg);
+  background:color-mix(in srgb, var(--acc) 32%, #EFE9D8);
+  opacity:.75;box-shadow:0 1px 2px rgba(0,0,0,.1);
+}
+figure.ph.ours img,figure.ph.ours .media > video{aspect-ratio:1/1}
+figure.ph.ours figcaption{
+  font-family:'Caveat',cursive;font-size:1.15rem;line-height:1.2;
+  padding:6px 2px 2px;color:var(--ink);
+}
+figure.ph.ours.wide{grid-column:span 3}
+figure.ph.ours.wide img,figure.ph.ours.wide .media > video{aspect-ratio:4/3}
+figure.ph .fill{display:none}
+figure.ph.empty img,figure.ph.empty .media > video{display:none}
+figure.ph.empty .fill{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  aspect-ratio:16/10;padding:14px;text-align:center;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--acc-soft), var(--paper-deep));
+}
+figure.ph.ours.empty .fill{aspect-ratio:1/1}
+figure.ph.ours.wide.empty .fill{aspect-ratio:4/3}
+figure.ph .fill .zh{font-family:serif;font-size:3.2rem;line-height:1;color:var(--acc);opacity:.55}
+figure.ph .fill .fn{
+  font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.04em;
+  color:var(--ink-soft);word-break:break-all;
+}
+figure.ph.ours .fill .zh{font-size:2.3rem}
+@media(max-width:700px){
+  .gallery{grid-template-columns:repeat(2,1fr);gap:14px}
+  figure.ph.official{grid-column:span 2}
+  figure.ph.ours,figure.ph.ours.wide{grid-column:span 1}
+  figure.ph.ours.solo{grid-column:span 2}
+}
+
+/* ---------- прочее ---------- */
+.note-box{
+  margin-top:48px;padding:22px 24px;
+  border:1px dashed color-mix(in srgb, var(--acc) 55%, var(--line));
+  border-radius:10px;background:var(--white);max-width:70ch;font-size:.95rem;
+}
+.note-box .label{display:block;margin-bottom:8px}
+.note-box code{
+  font-family:'IBM Plex Mono',monospace;font-size:.82em;
+  background:var(--paper-deep);padding:2px 6px;border-radius:4px;
+}
+.note-box ol{padding-left:20px;margin-top:6px}
+.note-box li{margin-top:4px}
+
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.plan-card{
+  border:1px dashed color-mix(in srgb, var(--acc) 50%, var(--line));
+  border-radius:10px;padding:18px;background:var(--white);
+}
+.plan-card h3{font-family:'Prata',serif;font-weight:400;font-size:1.15rem;margin:8px 0 8px}
+.plan-card p{font-size:.9rem;color:var(--ink-soft)}
+@media(max-width:700px){.plan-grid{grid-template-columns:1fr}}
+
+.tips-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px}
+.tip-card{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--white)}
+.tip-card h3{font-family:'Prata',serif;font-weight:400;font-size:1.1rem;margin:6px 0 8px}
+.tip-card p{font-size:.9rem;color:var(--ink-soft)}
+.tip-card ul{padding-left:18px;font-size:.9rem;margin-top:6px}
+.tip-card li{margin-top:4px}
+.tip-card .soon{
+  display:inline-block;margin-top:10px;
+  font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.12em;
+  color:var(--gold);border:1px dashed var(--gold);border-radius:99px;padding:3px 10px;
+}
+@media(max-width:700px){.tips-grid{grid-template-columns:1fr}}
+
+/* ---------- увеличение / видео ---------- */
+figure.ph:not(.empty){cursor:zoom-in}
+figure.ph.empty{cursor:default}
+figure.ph .media{position:relative;display:block;overflow:hidden}
+/* значок «play» поверх видео-превью */
+figure.ph.isvideo .media::after{
+  content:'';position:absolute;left:50%;top:50%;
+  width:52px;height:52px;transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:rgba(20,20,16,.62) no-repeat center;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='22' viewBox='0 0 20 22'><path d='M2 2 L18 11 L2 20 Z' fill='white'/></svg>");
+  box-shadow:0 2px 10px rgba(0,0,0,.35);
+  transition:transform .2s,background-color .2s;
+  pointer-events:none;
+}
+figure.ph.isvideo:hover .media::after{transform:translate(-50%,-50%) scale(1.08);background-color:rgba(162,58,36,.9)}
+figure.ph.isvideo .badge{
+  position:absolute;left:8px;top:8px;z-index:2;
+  font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.14em;
+  color:var(--white);background:rgba(20,20,16,.62);
+  padding:3px 7px;border-radius:4px;pointer-events:none;
+}
+
+/* лайтбокс */
+.lb{
+  position:fixed;inset:0;z-index:2000;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(18,18,14,.9);
+  padding:28px;backdrop-filter:blur(3px);
+}
+.lb.open{display:flex;animation:lbin .2s ease}
+@keyframes lbin{from{opacity:0}to{opacity:1}}
+.lb-stage{
+  max-width:min(1100px,94vw);max-height:88vh;
+  display:flex;flex-direction:column;gap:12px;align-items:center;
+}
+.lb-stage img,.lb-stage video{
+  max-width:100%;max-height:80vh;object-fit:contain;
+  border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.5);background:#000;
+}
+.lb-cap{
+  font-family:'Caveat',cursive;font-size:1.5rem;color:var(--white);
+  text-align:center;line-height:1.2;
+}
+.lb-cap.ref-cap{
+  font-family:'IBM Plex Mono',monospace;font-size:.78rem;letter-spacing:.08em;
+  color:#D8D5C9;text-transform:uppercase;
+}
+.lb-close{
+  position:absolute;top:16px;right:18px;
+  width:44px;height:44px;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);
+  color:var(--white);font-size:1.5rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+}
+.lb-close:hover{background:rgba(255,255,255,.2)}
+.lb-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:52px;height:52px;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);
+  color:var(--white);font-size:1.6rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+}
+.lb-nav:hover{background:rgba(255,255,255,.2)}
+.lb-prev{left:14px}.lb-next{right:14px}
+.lb-count{
+  position:absolute;top:20px;left:20px;
+  font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.1em;
+  color:rgba(255,255,255,.7);
+}
+@media(max-width:640px){
+  .lb-nav{width:42px;height:42px;font-size:1.3rem}
+  .lb-cap{font-size:1.25rem}
+}
+
+/* ---------- барьер от случайного скачивания ---------- */
+/* фото и видео нельзя выделить/перетащить; поверх — прозрачный слой,
+   чтобы правый клик и long-press попадали не в само изображение */
+figure.ph img,figure.ph .media > video,.lb-stage img,.lb-stage video{
+  -webkit-user-select:none;user-select:none;
+  -webkit-user-drag:none;-khtml-user-drag:none;user-drag:none;
+  -webkit-touch-callout:none;
+  pointer-events:auto;
+}
+figure.ph .media::before{
+  content:'';position:absolute;inset:0;z-index:3;
+}
+figure.ph.isvideo .media::before{z-index:1} /* не мешаем значку play/бейджу */
+.lb-stage{position:relative}
+.lb-shield{
+  position:absolute;inset:0;z-index:5;
+  /* прозрачная плёнка поверх фото; для видео отключаем, чтобы работали контролы */
+}
+.lb-stage.is-video .lb-shield{display:none}
+
+footer{margin-top:80px;padding:32px 0 44px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}

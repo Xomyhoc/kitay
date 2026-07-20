@@ -1,0 +1,13 @@
+node_modules/
+dist/
+data/
+media/
+.env
+*.log
+.DS_Store
+admin/node_modules/
+src/public/admin/
+
+# генерируется scripts/vendor-assets.mjs из node_modules
+src/public/vendor/
+src/public/fonts.css

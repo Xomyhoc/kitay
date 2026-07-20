@@ -1,0 +1,22 @@
+<% const place = it.place %>
+<article class="place">
+  <div class="place-head">
+    <h3><%= place.title %></h3>
+    <% if (place.verdictLabel) { %>
+    <span class="verdict <%= place.verdictStyle || 'once' %>"><%= place.verdictLabel %></span>
+    <% } %>
+    <% if (it.showDraftBadge && !place.published) { %>
+    <span class="draft-badge"><%= it.t('draft') %></span>
+    <% } %>
+  </div>
+  <%~ include('./gallery', { media: place.media }) %>
+  <%~ place.storyHtml || '' %>
+  <% if (place.refHtml) { %>
+  <aside class="ref"><span class="label"><%= it.t('reference') %></span>
+    <%~ place.refHtml %>
+  </aside>
+  <% } %>
+  <% if (place.tipText) { %>
+  <p class="tip"><%= place.tipText %></p>
+  <% } %>
+</article>
